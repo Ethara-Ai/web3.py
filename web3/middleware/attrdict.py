@@ -32,15 +32,7 @@ def _handle_async_response(response: "RPCResponse") -> "RPCResponse":
     """
     Process the RPC response by converting nested dictionaries into AttributeDict.
     """
-    if "result" in response:
-        response["result"] = AttributeDict.recursive(response["result"])
-    elif "params" in response and "result" in response["params"]:
-        # subscription response
-        response["params"]["result"] = AttributeDict.recursive(
-            response["params"]["result"]
-        )
-
-    return response
+    pass
 
 
 class AttributeDictMiddleware(Web3Middleware, ABC):
@@ -52,24 +44,14 @@ class AttributeDictMiddleware(Web3Middleware, ABC):
     """
 
     def response_processor(self, method: "RPCEndpoint", response: "RPCResponse") -> Any:
-        if "result" in response:
-            new_result = AttributeDict.recursive(response["result"])
-            response = {**response, "result": new_result}
-        return response
+        pass
 
     # -- async -- #
 
     async def async_response_processor(
         self, method: "RPCEndpoint", response: "RPCResponse"
     ) -> Any:
-        if self._w3.provider.has_persistent_connection:
-            provider = cast("PersistentConnectionProvider", self._w3.provider)
-            provider._request_processor.append_middleware_response_processor(
-                response, _handle_async_response
-            )
-            return response
-        else:
-            return _handle_async_response(response)
+        pass
 
 
 AttributeDictMiddleware = AttributeDictMiddleware

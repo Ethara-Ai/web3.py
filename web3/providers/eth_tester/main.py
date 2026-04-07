@@ -84,33 +84,13 @@ class AsyncEthereumTesterProvider(AsyncBaseProvider):
     ) -> Callable[..., Coroutine[Any, Any, RPCResponse]]:
         # override the request_func to add the ethereum_tester_middleware
 
-        middleware = middleware_onion.as_tuple_of_middleware() + tuple(self._middleware)
-
-        cache_key = self._request_func_cache[0]
-        if cache_key != middleware:
-            self._request_func_cache = (
-                middleware,
-                await async_combine_middleware(
-                    middleware=middleware,
-                    async_w3=async_w3,
-                    provider_request_fn=self.make_request,
-                ),
-            )
-        return self._request_func_cache[-1]
+        pass
 
     async def make_request(self, method: RPCEndpoint, params: Any) -> RPCResponse:
-        response = _make_request(
-            method,
-            params,
-            self.api_endpoints,
-            self.ethereum_tester,
-            repr(self._current_request_id),
-        )
-        self._current_request_id += 1
-        return response
+        pass
 
     async def is_connected(self, show_traceback: bool = False) -> Literal[True]:
-        return True
+        pass
 
 
 class EthereumTesterProvider(BaseProvider):
@@ -165,47 +145,17 @@ class EthereumTesterProvider(BaseProvider):
     ) -> Callable[..., RPCResponse]:
         # override the request_func to add the ethereum_tester_middleware
 
-        middleware = middleware_onion.as_tuple_of_middleware() + tuple(self._middleware)
-
-        cache_key = self._request_func_cache[0]
-        if cache_key != middleware:
-            self._request_func_cache = (
-                middleware,
-                combine_middleware(
-                    middleware=middleware,
-                    w3=w3,
-                    provider_request_fn=self.make_request,
-                ),
-            )
-        return self._request_func_cache[-1]
+        pass
 
     def make_request(self, method: RPCEndpoint, params: Any) -> RPCResponse:
-        response = _make_request(
-            method,
-            params,
-            self.api_endpoints,
-            self.ethereum_tester,
-            repr(self._current_request_id),
-        )
-        self._current_request_id += 1
-        return response
+        pass
 
     def is_connected(self, show_traceback: bool = False) -> Literal[True]:
-        return True
+        pass
 
 
 def _make_response(result: Any, response_id: str, message: str = "") -> RPCResponse:
-    if isinstance(result, Exception):
-        return cast(
-            RPCResponse,
-            {
-                "id": response_id,
-                "jsonrpc": "2.0",
-                "error": cast(RPCError, {"code": -32601, "message": message}),
-            },
-        )
-
-    return cast(RPCResponse, {"id": response_id, "jsonrpc": "2.0", "result": result})
+    pass
 
 
 def _make_request(
@@ -217,38 +167,4 @@ def _make_request(
 ) -> RPCResponse:
     # do not import eth_tester derivatives until runtime,
     # it is not a default dependency
-    from eth_tester.exceptions import (
-        TransactionFailed,
-    )
-
-    namespace, _, endpoint = method.partition("_")
-
-    try:
-        delegator = api_endpoints[namespace][endpoint]
-    except KeyError as e:
-        return _make_response(e, request_id, message=f"Unknown RPC Endpoint: {method}")
-    try:
-        response = delegator(ethereum_tester_instance, params)
-    except NotImplementedError as e:
-        return _make_response(
-            e,
-            request_id,
-            message=f"RPC Endpoint has not been implemented: {method}",
-        )
-    except TransactionFailed as e:
-        first_arg = e.args[0]
-        try:
-            # sometimes eth-tester wraps an exception in another exception
-            raw_error_msg = (
-                first_arg if not isinstance(first_arg, Exception) else first_arg.args[0]
-            )
-            reason = (
-                abi.decode(["string"], raw_error_msg[4:])[0]
-                if is_bytes(raw_error_msg)
-                else raw_error_msg
-            )
-        except DecodingError:
-            reason = first_arg
-        raise TransactionFailed(f"execution reverted: {reason}")
-    else:
-        return _make_response(response, request_id)
+    pass

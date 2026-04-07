@@ -120,7 +120,7 @@ TValue = TypeVar("TValue")
 
 
 def bytes_to_ascii(value: bytes) -> str:
-    return codecs.decode(value, "ascii")
+    pass
 
 
 to_ascii_if_bytes = apply_formatter_if(is_bytes, bytes_to_ascii)
@@ -153,7 +153,7 @@ def to_hexbytes(
 
 
 def is_attrdict(val: Any) -> bool:
-    return isinstance(val, AttributeDict)
+    pass
 
 
 @curry
@@ -204,21 +204,7 @@ def apply_list_to_array_formatter(formatter: Any) -> Callable[..., Any]:
 
 
 def storage_key_to_hexstr(value: bytes | int | str) -> HexStr:
-    if not isinstance(value, (bytes, int, str)):
-        raise Web3ValueError(
-            f"Storage key must be one of bytes, int, str, got {type(value)}"
-        )
-    if isinstance(value, str):
-        if value.startswith("0x") and len(value) == 66:
-            return HexStr(value)
-        elif len(value) == 64:
-            return HexStr(f"0x{value}")
-    elif isinstance(value, bytes):
-        if len(value) == 32:
-            return cast(HexStr, HexBytes(value).to_0x_hex())
-    elif isinstance(value, int):
-        return storage_key_to_hexstr(hex(value))
-    raise Web3ValueError(f"Storage key must be a 32-byte value, got {value!r}")
+    pass
 
 
 ACCESS_LIST_FORMATTER = type_aware_apply_formatters_to_dict(
@@ -781,28 +767,14 @@ PRETRACE_INNER_FORMATTERS = {
 
 
 def has_pretrace_keys(val: Any) -> bool:
-    if isinstance(val, dict) or isinstance(val, AttributeDict):
-        return (
-            val.get("balance")
-            or val.get("nonce")
-            or val.get("code")
-            or val.get("storage")
-        )
-    return False
+    pass
 
 
 @curry
 def pretrace_formatter(
     resp: AttributeDict[str, Any] | dict[str, Any],
 ) -> ReadableAttributeDict[str, Any] | dict[str, Any]:
-    return type_aware_apply_formatters_to_dict_keys_and_values(
-        apply_formatter_if(is_address, to_checksum_address),
-        apply_formatter_if(
-            has_pretrace_keys,
-            type_aware_apply_formatters_to_dict(PRETRACE_INNER_FORMATTERS),
-        ),
-        resp,
-    )
+    pass
 
 
 DEBUG_PRESTATE_DIFFMODE_FORMATTERS = {
@@ -920,62 +892,7 @@ common_tracing_result_formatter = type_aware_apply_formatters_to_dict(
 
 # -- eth_subscribe -- #
 def subscription_formatter(value: Any) -> HexBytes | HexStr | dict[str, Any]:
-    if is_hexstr(value):
-        # subscription id from the original subscription request
-        return HexStr(value)
-
-    elif isinstance(value, dict):
-        # subscription messages
-
-        result = value.get("result")
-        result_formatter = None
-
-        if isinstance(result, str) and len(result.replace("0x", "")) == 64:
-            # transaction hash, from `newPendingTransactions` subscription w/o full_txs
-            result_formatter = HexBytes
-
-        elif isinstance(result, (dict, AttributeDict)):
-            result_key_set = set(result.keys())
-
-            # handle dict subscription responses
-            if either_set_is_a_subset(
-                result_key_set,
-                set(BLOCK_RESULT_FORMATTERS.keys()),
-                percentage=90,
-            ):
-                # block format, newHeads
-                result_formatter = block_result_formatter
-
-            elif either_set_is_a_subset(
-                result_key_set, set(LOG_ENTRY_FORMATTERS.keys()), percentage=75
-            ):
-                # logs
-                result_formatter = log_entry_formatter
-
-            elif either_set_is_a_subset(
-                result_key_set, set(TRANSACTION_RESULT_FORMATTERS.keys()), percentage=75
-            ):
-                # newPendingTransactions, full transactions
-                result_formatter = transaction_result_formatter
-
-            elif any(_ in result_key_set for _ in {"syncing", "status"}):
-                # geth syncing response
-                result_formatter = type_aware_apply_formatters_to_dict(
-                    GETH_SYNCING_SUBSCRIPTION_FORMATTERS
-                )
-
-            elif either_set_is_a_subset(
-                result_key_set,
-                set(SYNCING_FORMATTERS.keys()),
-                percentage=75,
-            ):
-                # syncing response object
-                result_formatter = syncing_formatter
-
-        if result_formatter is not None:
-            value["result"] = result_formatter(result)
-
-    return value
+    pass
 
 
 PYTHONIC_RESULT_FORMATTERS: dict[RPCEndpoint, Callable[..., Any]] = {
@@ -1097,75 +1014,31 @@ def combine_formatters(
     formatter_maps: Collection[dict[RPCEndpoint, Callable[..., TReturn]]],
     method_name: RPCEndpoint,
 ) -> Iterable[Callable[..., TReturn]]:
-    for formatter_map in formatter_maps:
-        if method_name in formatter_map:
-            yield formatter_map[method_name]
+    pass
 
 
 def get_request_formatters(method_name: RPCEndpoint) -> Callable[[RPCResponse], Any]:
-    request_formatter_maps = (
-        ABI_REQUEST_FORMATTERS,
-        # METHOD_NORMALIZERS needs to be after ABI_REQUEST_FORMATTERS
-        # so that eth_getLogs's apply_formatter_at_index formatter
-        # is applied to the whole address
-        # rather than on the first byte of the address
-        METHOD_NORMALIZERS,
-        PYTHONIC_REQUEST_FORMATTERS,
-    )
-    formatters = combine_formatters(request_formatter_maps, method_name)
-    return compose(*formatters)
+    pass
 
 
 def raise_block_not_found(params: tuple[BlockIdentifier, bool]) -> NoReturn:
-    try:
-        block_identifier = params[0]
-        message = f"Block with id: {block_identifier!r} not found."
-    except IndexError:
-        message = "Unknown block identifier"
-
-    raise BlockNotFound(message)
+    pass
 
 
 def raise_block_not_found_for_uncle_at_index(
     params: tuple[BlockIdentifier, HexStr | int],
 ) -> NoReturn:
-    try:
-        block_identifier = params[0]
-        uncle_index = to_integer_if_hex(params[1])
-        message = (
-            f"Uncle at index: {uncle_index} of block with id: "
-            f"{block_identifier!r} not found."
-        )
-    except IndexError:
-        message = "Unknown block identifier or uncle index"
-
-    raise BlockNotFound(message)
+    pass
 
 
 def raise_transaction_not_found(params: tuple[_Hash32]) -> NoReturn:
-    try:
-        transaction_hash = params[0]
-        message = f"Transaction with hash: {transaction_hash!r} not found."
-    except IndexError:
-        message = "Unknown transaction hash"
-
-    raise TransactionNotFound(message)
+    pass
 
 
 def raise_transaction_not_found_with_index(
     params: tuple[BlockIdentifier, int],
 ) -> NoReturn:
-    try:
-        block_identifier = params[0]
-        transaction_index = to_integer_if_hex(params[1])
-        message = (
-            f"Transaction index: {transaction_index} "
-            f"on block id: {block_identifier!r} not found."
-        )
-    except IndexError:
-        message = "Unknown transaction index or block identifier"
-
-    raise TransactionNotFound(message)
+    pass
 
 
 NULL_RESULT_FORMATTERS: dict[RPCEndpoint, Callable[..., Any]] = {
@@ -1200,29 +1073,7 @@ def filter_wrapper(
     | TransactionFilter
     | LogFilter
 ):
-    if method == RPC.eth_newBlockFilter:
-        if module.is_async:
-            return AsyncBlockFilter(filter_id, eth_module=cast("AsyncEth", module))
-        else:
-            return BlockFilter(filter_id, eth_module=cast("Eth", module))
-    elif method == RPC.eth_newPendingTransactionFilter:
-        if module.is_async:
-            return AsyncTransactionFilter(
-                filter_id, eth_module=cast("AsyncEth", module)
-            )
-        else:
-            return TransactionFilter(filter_id, eth_module=cast("Eth", module))
-    elif method == RPC.eth_newFilter:
-        if module.is_async:
-            return AsyncLogFilter(filter_id, eth_module=cast("AsyncEth", module))
-        else:
-            return LogFilter(filter_id, eth_module=cast("Eth", module))
-    else:
-        raise NotImplementedError(
-            "Filter wrapper needs to be used with either "
-            f"{RPC.eth_newBlockFilter}, {RPC.eth_newPendingTransactionFilter}"
-            f" or {RPC.eth_newFilter}"
-        )
+    pass
 
 
 FILTER_RESULT_FORMATTERS: dict[RPCEndpoint, Callable[..., Any]] = {
@@ -1238,35 +1089,22 @@ def apply_module_to_formatters(
     module: "Module",
     method_name: RPCEndpoint | Callable[..., RPCEndpoint],
 ) -> Iterable[Callable[..., TReturn]]:
-    for f in formatters:
-        yield partial(f, module, method_name)
+    pass
 
 
 def get_result_formatters(
     method_name: RPCEndpoint,
     module: "Module",
 ) -> Callable[[RPCResponse], Any]:
-    formatters = combine_formatters((PYTHONIC_RESULT_FORMATTERS,), method_name)
-    formatters_requiring_module = combine_formatters(
-        (FILTER_RESULT_FORMATTERS,), method_name
-    )
-    partial_formatters = apply_module_to_formatters(
-        formatters_requiring_module, module, method_name
-    )
-    return compose(*partial_formatters, *formatters)
+    pass
 
 
 def get_error_formatters(method_name: RPCEndpoint) -> Callable[[RPCResponse], Any]:
     #  Note error formatters work on the full response dict
-    error_formatter_maps = (ERROR_FORMATTERS,)
-    formatters = combine_formatters(error_formatter_maps, method_name)
-
-    return compose(*formatters)
+    pass
 
 
 def get_null_result_formatters(
     method_name: RPCEndpoint,
 ) -> Callable[[RPCResponse], Any]:
-    formatters = combine_formatters((NULL_RESULT_FORMATTERS,), method_name)
-
-    return compose(*formatters)
+    pass

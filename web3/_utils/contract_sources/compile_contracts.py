@@ -81,11 +81,7 @@ files_to_compile = [user_filename] if user_filename else all_dot_sol_files
 
 
 def _compile_dot_sol_files(dot_sol_filename: str) -> dict[str, Any]:
-    compiled = solcx.compile_files(
-        [f"./{dot_sol_filename}"],
-        output_values=["abi", "bin", "bin-runtime"],
-    )
-    return compiled
+    pass
 
 
 def _get_compiled_contract_data(
@@ -93,20 +89,7 @@ def _get_compiled_contract_data(
     dot_sol_filename: str,
     contract_name: str = None,
 ) -> dict[str, str]:
-    if not contract_name:
-        contract_name = dot_sol_filename.replace(".sol", "")
-
-    contract_data = None
-    for key in sol_file_output.keys():
-        if f":{contract_name}" in key:
-            contract_data = sol_file_output[key]
-    if not contract_data:
-        raise Exception(f"Could not find compiled data for contract: {contract_name}")
-
-    contract_data["bin"] = f"0x{contract_data['bin']}"
-    contract_data["bin-runtime"] = f"0x{contract_data['bin-runtime']}"
-
-    return contract_data
+    pass
 
 
 contracts_in_file = {}

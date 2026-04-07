@@ -55,46 +55,7 @@ def _apply_response_formatters(
     error_formatters: Formatters,
     response: RPCResponse,
 ) -> RPCResponse:
-    def _format_response(
-        response_type: Literal["result", "error", "params"],
-        method_response_formatter: Callable[..., Any],
-    ) -> RPCResponse:
-        appropriate_response = response[response_type]
-
-        if response_type == "params":
-            appropriate_response = cast(EthSubscriptionParams, response[response_type])
-            return assoc(
-                response,
-                response_type,
-                assoc(
-                    response["params"],
-                    "result",
-                    method_response_formatter(appropriate_response["result"]),
-                ),
-            )
-        else:
-            return assoc(
-                response, response_type, method_response_formatter(appropriate_response)
-            )
-
-    if not isinstance(response, dict):
-        raise BadResponseFormat(
-            "Malformed response: expected a valid JSON-RPC response object, got: "
-            "`{}`".format(response)
-        )
-    elif response.get("result") is not None and method in result_formatters:
-        return _format_response("result", result_formatters[method])
-    elif (
-        # eth_subscription responses
-        response.get("params") is not None
-        and response["params"].get("result") is not None
-        and method in result_formatters
-    ):
-        return _format_response("params", result_formatters[method])
-    elif "error" in response and method in error_formatters:
-        return _format_response("error", error_formatters[method])
-    else:
-        return response
+    pass
 
 
 SYNC_FORMATTERS_BUILDER = Callable[["Web3", RPCEndpoint], FormattersDict]
@@ -149,82 +110,17 @@ class FormattingMiddlewareBuilder(Web3MiddlewareBuilder):
         return middleware
 
     def request_processor(self, method: "RPCEndpoint", params: Any) -> Any:
-        if self.sync_formatters_builder is not None:
-            formatters = merge(
-                FORMATTER_DEFAULTS,
-                self.sync_formatters_builder(cast("Web3", self._w3), method),
-            )
-            self.request_formatters = formatters.pop("request_formatters")
-
-        if method in self.request_formatters:
-            formatter = self.request_formatters[method]
-            params = formatter(params)
-
-        return method, params
+        pass
 
     def response_processor(self, method: RPCEndpoint, response: "RPCResponse") -> Any:
-        if self.sync_formatters_builder is not None:
-            formatters = merge(
-                FORMATTER_DEFAULTS,
-                self.sync_formatters_builder(cast("Web3", self._w3), method),
-            )
-            self.result_formatters = formatters["result_formatters"]
-            self.error_formatters = formatters["error_formatters"]
-
-        return _apply_response_formatters(
-            method,
-            self.result_formatters,
-            self.error_formatters,
-            response,
-        )
+        pass
 
     # -- async -- #
 
     async def async_request_processor(self, method: "RPCEndpoint", params: Any) -> Any:
-        if self.async_formatters_builder is not None:
-            formatters = merge(
-                FORMATTER_DEFAULTS,
-                await self.async_formatters_builder(
-                    cast("AsyncWeb3[Any]", self._w3), method
-                ),
-            )
-            self.request_formatters = formatters.pop("request_formatters")
-
-        if method in self.request_formatters:
-            formatter = self.request_formatters[method]
-            params = formatter(params)
-
-        return method, params
+        pass
 
     async def async_response_processor(
         self, method: RPCEndpoint, response: "RPCResponse"
     ) -> Any:
-        if self.async_formatters_builder is not None:
-            formatters = merge(
-                FORMATTER_DEFAULTS,
-                await self.async_formatters_builder(
-                    cast("AsyncWeb3[Any]", self._w3), method
-                ),
-            )
-            self.result_formatters = formatters["result_formatters"]
-            self.error_formatters = formatters["error_formatters"]
-
-        if self._w3.provider.has_persistent_connection:
-            # asynchronous response processing
-            provider = cast("PersistentConnectionProvider", self._w3.provider)
-            provider._request_processor.append_middleware_response_processor(
-                response,
-                _apply_response_formatters(
-                    method,
-                    self.result_formatters,
-                    self.error_formatters,
-                ),
-            )
-            return response
-        else:
-            return _apply_response_formatters(
-                method,
-                self.result_formatters,
-                self.error_formatters,
-                response,
-            )
+        pass

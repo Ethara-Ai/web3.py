@@ -128,14 +128,7 @@ class ENS(BaseENS):
         :param hex-string addr: the address of the ENS registry on-chain. If not
             provided, defaults to the mainnet ENS registry address.
         """
-        provider = w3.manager.provider
-        middleware = w3.middleware_onion.middleware
-        ns = cls(cast("BaseProvider", provider), addr=addr, middleware=middleware)
-
-        # inherit strict bytes checking from w3 instance
-        ns.strict_bytes_type_checking = w3.strict_bytes_type_checking
-
-        return ns
+        pass
 
     def address(
         self,
@@ -152,20 +145,7 @@ class ENS(BaseENS):
         :raises UnsupportedFunction: if the resolver does not support the ``addr()``
                 function
         """
-        if coin_type is None:
-            # don't validate `addr(bytes32)` interface id since extended resolvers
-            # can implement a "resolve" function as of ENSIP-10
-            return cast(ChecksumAddress, self._resolve(name, "addr"))
-        else:
-            r = self.resolver(name)
-            _validate_resolver_and_interface_id(
-                name, r, ENS_MULTICHAIN_ADDRESS_INTERFACE_ID, "addr(bytes32,uint256)"
-            )
-            node = raw_name_to_hash(name)
-            address_as_bytes = r.caller.addr(node, coin_type)
-            if is_none_or_zero_address(address_as_bytes):
-                return None
-            return to_checksum_address(address_as_bytes)
+        pass
 
     def setup_address(
         self,
@@ -195,35 +175,7 @@ class ENS(BaseENS):
         :raises InvalidName: if ``name`` has invalid syntax
         :raises UnauthorizedError: if ``'from'`` in `transact` does not own `name`
         """
-        if not transact:
-            transact = {}
-
-        transact = deepcopy(transact)
-        owner = self.setup_owner(name, transact=transact)
-        self._assert_control(owner, name)
-        if is_none_or_zero_address(address):
-            address = None
-        elif address is default:
-            address = owner
-        elif is_binary_address(address):
-            address = to_checksum_address(cast(str, address))
-        elif not is_checksum_address(address):
-            raise ENSValueError("You must supply the address in checksum format")
-        if self.address(name) == address:
-            return None
-        if address is None:
-            address = EMPTY_ADDR_HEX
-        transact["from"] = owner
-
-        resolver: "Contract" = self._set_resolver(name, transact=transact)
-        node = raw_name_to_hash(name)
-
-        if coin_type is None:
-            return resolver.functions.setAddr(node, address).transact(transact)
-        else:
-            return resolver.functions.setAddr(node, coin_type, address).transact(
-                transact
-            )
+        pass
 
     def name(self, address: ChecksumAddress) -> str | None:
         """
@@ -233,12 +185,7 @@ class ENS(BaseENS):
         :param address:
         :type address: hex-string
         """
-        reversed_domain = address_to_reverse_domain(address)
-        name = self._resolve(reversed_domain, fn_name="name")
-
-        # To be absolutely certain of the name, via reverse resolution,
-        # the address must match in the forward resolution
-        return name if to_checksum_address(address) == self.address(name) else None
+        pass
 
     def setup_name(
         self,
@@ -260,35 +207,7 @@ class ENS(BaseENS):
         :raises UnauthorizedError: if ``'from'`` in `transact` does not own `name`
         :raises UnownedName: if no one owns `name`
         """
-        if not transact:
-            transact = {}
-        transact = deepcopy(transact)
-        if not name:
-            self._assert_control(address, "the reverse record")
-            return self._setup_reverse(None, address, transact=transact)
-        else:
-            resolved = self.address(name)
-            if is_none_or_zero_address(address):
-                address = resolved
-            elif resolved and address != resolved and resolved != EMPTY_ADDR_HEX:
-                raise AddressMismatch(
-                    f"Could not set address {address!r} to point to name, "
-                    f"because the name resolves to {resolved!r}. "
-                    "To change the name for an existing address, call "
-                    "setup_address() first."
-                )
-            if is_none_or_zero_address(address):
-                address = self.owner(name)
-            if is_none_or_zero_address(address):
-                raise UnownedName("claim subdomain using setup_address() first")
-            if is_binary_address(address):
-                address = to_checksum_address(address)
-            if not is_checksum_address(address):
-                raise ENSValueError("You must supply the address in checksum format")
-            self._assert_control(address, name)
-            if not resolved:
-                self.setup_address(name, address, transact=transact)
-            return self._setup_reverse(name, address, transact=transact)
+        pass
 
     def owner(self, name: str) -> ChecksumAddress:
         """
@@ -301,8 +220,7 @@ class ENS(BaseENS):
         :return: owner address
         :rtype: str
         """
-        node = raw_name_to_hash(name)
-        return self.ens.caller.owner(node)
+        pass
 
     def setup_owner(
         self,
@@ -334,29 +252,7 @@ class ENS(BaseENS):
         :raises UnauthorizedError: if ``'from'`` in `transact` does not own `name`
         :returns: the new owner's address
         """
-        new_owner = new_owner or cast(ChecksumAddress, default)
-        if not transact:
-            transact = {}
-
-        transact = deepcopy(transact)
-        (super_owner, unowned, owned) = self._first_owner(name)
-        if new_owner is default:
-            new_owner = super_owner
-        elif not new_owner:
-            new_owner = ChecksumAddress(EMPTY_ADDR_HEX)
-        else:
-            new_owner = to_checksum_address(new_owner)
-        current_owner = self.owner(name)
-        if new_owner == EMPTY_ADDR_HEX and not current_owner:
-            return None
-        elif current_owner == new_owner:
-            return current_owner
-        else:
-            self._assert_control(super_owner, name, owned)
-            self._claim_ownership(
-                new_owner, unowned, owned, super_owner, transact=transact
-            )
-            return new_owner
+        pass
 
     def resolver(self, name: str) -> Optional["Contract"]:
         """
@@ -364,12 +260,10 @@ class ENS(BaseENS):
 
         :param str name: The ENS name
         """
-        normal_name = normalize_name(name)
-        return self._get_resolver(normal_name)[0]
+        pass
 
     def reverser(self, target_address: ChecksumAddress) -> Optional["Contract"]:
-        reversed_domain = address_to_reverse_domain(target_address)
-        return self.resolver(reversed_domain)
+        pass
 
     # -- text records -- #
 
@@ -385,11 +279,7 @@ class ENS(BaseENS):
             the "0x59d1d43c" interface id
         :raises ResolverNotFound: If no resolver is found for the provided name
         """
-        node = raw_name_to_hash(name)
-
-        r = self.resolver(name)
-        _validate_resolver_and_interface_id(name, r, ENS_TEXT_INTERFACE_ID, "text")
-        return r.caller.text(node, key)
+        pass
 
     def set_text(
         self,
@@ -412,13 +302,7 @@ class ENS(BaseENS):
             the "0x59d1d43c" interface id
         :raises ResolverNotFound: If no resolver is found for the provided name
         """
-        r = self.resolver(name)
-        _validate_resolver_and_interface_id(name, r, ENS_TEXT_INTERFACE_ID, "text")
-        node = raw_name_to_hash(name)
-
-        return self._set_property(
-            name, r.functions.setText, (node, key, value), transact
-        )
+        pass
 
     # -- private methods -- #
 
@@ -427,26 +311,7 @@ class ENS(BaseENS):
         normal_name: str,
         fn_name: str = "addr",
     ) -> tuple[Optional["Contract"], str]:
-        current_name = normal_name
-
-        # look for a resolver, starting at the full name and taking the parent
-        # each time that no resolver is found
-        while True:
-            if is_empty_name(current_name):
-                # if no resolver found across all iterations, current_name
-                # will eventually be the empty string '' which returns here
-                return None, current_name
-
-            resolver_addr = self.ens.caller.resolver(normal_name_to_hash(current_name))
-            if not is_none_or_zero_address(resolver_addr):
-                # if resolver found, return it
-                resolver = cast(
-                    "Contract", self._type_aware_resolver(resolver_addr, fn_name)
-                )
-                return resolver, current_name
-
-            # set current_name to parent and try again
-            current_name = self.parent(current_name)
+        pass
 
     def _set_resolver(
         self,
@@ -454,46 +319,12 @@ class ENS(BaseENS):
         resolver_addr: ChecksumAddress | None = None,
         transact: Optional["TxParams"] = None,
     ) -> "Contract":
-        if not transact:
-            transact = {}
-        transact = deepcopy(transact)
-        if is_none_or_zero_address(resolver_addr):
-            resolver_addr = self.address("resolver.eth")
-        namehash = raw_name_to_hash(name)
-        if self.ens.caller.resolver(namehash) != resolver_addr:
-            self.ens.functions.setResolver(namehash, resolver_addr).transact(transact)
-        return cast("Contract", self._resolver_contract(address=resolver_addr))
+        pass
 
     def _resolve(
         self, name: str, fn_name: str = "addr"
     ) -> ChecksumAddress | str | None:
-        normal_name = normalize_name(name)
-        resolver, current_name = self._get_resolver(normal_name, fn_name)
-        if not resolver:
-            return None
-
-        node = self.namehash(normal_name)
-
-        # handle extended resolver case
-        if _resolver_supports_interface(resolver, ENS_EXTENDED_RESOLVER_INTERFACE_ID):
-            contract_func_with_args = (fn_name, [node])
-
-            calldata = resolver.encode_abi(*contract_func_with_args)
-            contract_call_result = resolver.caller.resolve(
-                dns_encode_name(normal_name),
-                calldata,
-            )
-            result = self._decode_ensip10_resolve_data(
-                contract_call_result, resolver, fn_name
-            )
-            return to_checksum_address(result) if is_address(result) else result
-        elif normal_name == current_name:
-            lookup_function = getattr(resolver.functions, fn_name)
-            result = lookup_function(node).call()
-            if is_none_or_zero_address(result):
-                return None
-            return to_checksum_address(result) if is_address(result) else result
-        return None
+        pass
 
     def _assert_control(
         self,
@@ -501,11 +332,7 @@ class ENS(BaseENS):
         name: str,
         parent_owned: str | None = None,
     ) -> None:
-        if not address_in(account, self.w3.eth.accounts):
-            raise UnauthorizedError(
-                f"in order to modify {name!r}, you must control account"
-                f" {account!r}, which owns {parent_owned or name!r}"
-            )
+        pass
 
     def _first_owner(
         self, name: str
@@ -515,15 +342,7 @@ class ENS(BaseENS):
 
         :returns: (owner or None, list(unowned_subdomain_labels), first_owned_domain)
         """
-        owner = None
-        unowned = []
-        pieces = normalize_name(name).split(".")
-        while pieces and is_none_or_zero_address(owner):
-            name = ".".join(pieces)
-            owner = self.owner(name)
-            if is_none_or_zero_address(owner):
-                unowned.append(pieces.pop(0))
-        return (owner, unowned, name)
+        pass
 
     def _claim_ownership(
         self,
@@ -533,17 +352,7 @@ class ENS(BaseENS):
         old_owner: ChecksumAddress | None = None,
         transact: Optional["TxParams"] = None,
     ) -> None:
-        if not transact:
-            transact = {}
-        transact = deepcopy(transact)
-        transact["from"] = old_owner or owner
-        for label in reversed(unowned):
-            self.ens.functions.setSubnodeOwner(
-                raw_name_to_hash(owned),
-                label_to_hash(label),
-                owner,
-            ).transact(transact)
-            owned = f"{label}.{owned}"
+        pass
 
     def _setup_reverse(
         self,
@@ -551,16 +360,10 @@ class ENS(BaseENS):
         address: ChecksumAddress,
         transact: Optional["TxParams"] = None,
     ) -> HexBytes:
-        name = normalize_name(name) if name else ""
-        if not transact:
-            transact = {}
-        transact = deepcopy(transact)
-        transact["from"] = address
-        return self._reverse_registrar().functions.setName(name).transact(transact)
+        pass
 
     def _reverse_registrar(self) -> "Contract":
-        addr = self.ens.caller.owner(normal_name_to_hash(REVERSE_REGISTRAR_DOMAIN))
-        return self.w3.eth.contract(address=addr, abi=abis.REVERSE_REGISTRAR)
+        pass
 
     def _set_property(
         self,
@@ -569,13 +372,7 @@ class ENS(BaseENS):
         args: Sequence[Any],
         transact: "TxParams" = None,
     ) -> HexBytes:
-        if not transact:
-            transact = {}
-
-        owner = self.owner(name)
-        transact_from_owner = merge({"from": owner}, transact)
-
-        return func(*args).transact(transact_from_owner)
+        pass
 
 
 def _validate_resolver_and_interface_id(
@@ -584,22 +381,11 @@ def _validate_resolver_and_interface_id(
     ens_interface_id: HexStr,
     interface_name: str,
 ) -> None:
-    if not resolver:
-        raise ResolverNotFound(
-            f"No resolver found for name `{ens_name}`. It is likely the name "
-            "contains an unsupported top level domain (tld)."
-        )
-    elif not _resolver_supports_interface(resolver, ens_interface_id):
-        raise UnsupportedFunction(
-            f"Resolver for name `{ens_name}` does not support the `{interface_name}` "
-            f"interface."
-        )
+    pass
 
 
 def _resolver_supports_interface(
     resolver: "Contract",
     ens_interface_id: HexStr,
 ) -> bool:
-    return any(
-        "supportsInterface" in repr(func) for func in resolver.all_functions()
-    ) and resolver.caller.supportsInterface(ens_interface_id)
+    pass

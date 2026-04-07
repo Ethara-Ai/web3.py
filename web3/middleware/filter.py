@@ -97,23 +97,13 @@ def segment_count(start: int, stop: int, step: int = 5) -> Iterable[tuple[int, i
     (9, 10)
 
     """
-    return gen_bounded_segments(start, stop, step)
+    pass
 
 
 def gen_bounded_segments(start: int, stop: int, step: int) -> Iterable[tuple[int, int]]:
     #  If the initial range is less than the step
     #  just return (start, stop)
-    if start + step >= stop:
-        yield (start, stop)
-        return
-    yield from zip(
-        range(start, stop - step + 1, step), range(start + step, stop + 1, step)
-    )
-
-    remainder = (stop - start) % step
-    #  Handle the remainder
-    if remainder:
-        yield (stop - remainder, stop)
+    pass
 
 
 def block_ranges(
@@ -125,16 +115,7 @@ def block_ranges(
     Ranges do not overlap to facilitate use as ``toBlock``, ``fromBlock``
     json-rpc arguments, which are both inclusive.
     """
-    if last_block is not None and start_block > last_block:
-        raise Web3TypeError(
-            "Incompatible start and stop arguments.",
-            "Start must be less than or equal to stop.",
-        )
-
-    return (
-        (BlockNumber(from_block), BlockNumber(to_block - 1))
-        for from_block, to_block in segment_count(start_block, last_block + 1, step)
-    )
+    pass
 
 
 def iter_latest_block(
@@ -157,20 +138,7 @@ def iter_latest_block(
     10
     >>> next(new_blocks)  # latest block > to block
     """
-    _last = None
-
-    is_bounded_range = to_block is not None and to_block != "latest"
-
-    while True:
-        latest_block = w3.eth.block_number
-        if is_bounded_range and latest_block > cast(BlockNumber, to_block):
-            yield None
-        #  No new blocks since last iteration.
-        if _last is not None and _last == latest_block:
-            yield None
-        else:
-            yield latest_block
-        _last = latest_block
+    pass
 
 
 def iter_latest_block_ranges(
@@ -193,18 +161,11 @@ def iter_latest_block_ranges(
     >>> next(blocks_to_filter)  # latest block number = 50
     (46, 50)
     """
-    for latest_block in iter_latest_block(w3, to_block):
-        if latest_block is None:
-            yield (None, None)
-        elif from_block > latest_block:
-            yield (None, None)
-        else:
-            yield (from_block, latest_block)
-            from_block = BlockNumber(latest_block + 1)
+    pass
 
 
 def drop_items_with_none_value(params: dict[str, Any]) -> dict[str, Any]:
-    return valfilter(lambda x: x is not None, params)
+    pass
 
 
 def get_logs_multipart(
@@ -221,15 +182,7 @@ def get_logs_multipart(
     The getLog request is partitioned into multiple calls of the max number of blocks
     ``max_blocks``.
     """
-    _block_ranges = block_ranges(start_block, stop_block, max_blocks)
-    for from_block, to_block in _block_ranges:
-        params = {
-            "fromBlock": from_block,
-            "toBlock": to_block,
-            "address": address,
-            "topics": topics,
-        }
-        yield w3.eth.get_logs(cast(FilterParams, drop_items_with_none_value(params)))
+    pass
 
 
 class RequestLogs:
@@ -258,54 +211,17 @@ class RequestLogs:
 
     @property
     def from_block(self) -> BlockNumber:
-        return self._from_block
+        pass
 
     @property
     def to_block(self) -> BlockNumber:
-        if self._to_block is None:
-            to_block = self.w3.eth.block_number
-        elif self._to_block == "latest":
-            to_block = self.w3.eth.block_number
-        elif is_string(self._to_block) and is_hex(self._to_block):
-            to_block = BlockNumber(hex_to_integer(cast(HexStr, self._to_block)))
-        else:
-            to_block = self._to_block
-
-        return to_block
+        pass
 
     def _get_filter_changes(self) -> Iterator[list[LogReceipt]]:
-        for start, stop in iter_latest_block_ranges(
-            self.w3, self.from_block, self.to_block
-        ):
-            if None in (start, stop):
-                yield []
-            else:
-                yield list(
-                    concat(
-                        get_logs_multipart(
-                            self.w3,
-                            start,
-                            stop,
-                            self.address,
-                            self.topics,
-                            max_blocks=MAX_BLOCK_REQUEST,
-                        )
-                    )
-                )
+        pass
 
     def get_logs(self) -> list[LogReceipt]:
-        return list(
-            concat(
-                get_logs_multipart(
-                    self.w3,
-                    self.from_block,
-                    self.to_block,
-                    self.address,
-                    self.topics,
-                    max_blocks=MAX_BLOCK_REQUEST,
-                )
-            )
-        )
+        pass
 
 
 FILTER_PARAMS_KEY_MAP = {"toBlock": "to_block", "fromBlock": "from_block"}
@@ -328,24 +244,17 @@ class RequestBlocks:
 
     @property
     def filter_changes(self) -> Iterator[list[Hash32]]:
-        return self.get_filter_changes()
+        pass
 
     def get_filter_changes(self) -> Iterator[list[Hash32]]:
-        block_range_iter = iter_latest_block_ranges(self.w3, self.start_block, None)
-
-        for block_range in block_range_iter:
-            yield (block_hashes_in_range(self.w3, block_range))
+        pass
 
 
 @to_list
 def block_hashes_in_range(
     w3: "Web3", block_range: tuple[BlockNumber, BlockNumber]
 ) -> Iterable[Hash32]:
-    from_block, to_block = block_range
-    if from_block is None or to_block is None:
-        return
-    for block_number in range(from_block, to_block + 1):
-        yield getattr(w3.eth.get_block(BlockNumber(block_number)), "hash", None)
+    pass
 
 
 # --- async --- #
@@ -372,21 +281,7 @@ async def async_iter_latest_block(
     10
     >>> next(new_blocks)  # latest block > to block
     """
-    _last = None
-
-    is_bounded_range = to_block is not None and to_block != "latest"
-
-    while True:
-        latest_block = await w3.eth.block_number
-        # type ignored b/c is_bounded_range prevents unsupported comparison
-        if is_bounded_range and latest_block > cast(int, to_block):
-            yield None
-        #  No new blocks since last iteration.
-        if _last is not None and _last == latest_block:
-            yield None
-        else:
-            yield latest_block
-        _last = latest_block
+    pass
 
 
 async def async_iter_latest_block_ranges(
@@ -409,15 +304,7 @@ async def async_iter_latest_block_ranges(
     >>> next(blocks_to_filter)  # latest block number = 50
     (46, 50)
     """
-    latest_block_iterator = async_iter_latest_block(w3, to_block)
-    async for latest_block in latest_block_iterator:
-        if latest_block is None:
-            yield (None, None)
-        elif from_block > latest_block:
-            yield (None, None)
-        else:
-            yield (from_block, latest_block)
-            from_block = BlockNumber(latest_block + 1)
+    pass
 
 
 async def async_get_logs_multipart(
@@ -434,19 +321,7 @@ async def async_get_logs_multipart(
     The getLog request is partitioned into multiple calls of the max number of blocks
     ``max_blocks``.
     """
-    _block_ranges = block_ranges(start_block, stop_block, max_blocks)
-    for from_block, to_block in _block_ranges:
-        params = {
-            "fromBlock": from_block,
-            "toBlock": to_block,
-            "address": address,
-            "topics": topics,
-        }
-        params_with_none_dropped = cast(
-            FilterParams, drop_items_with_none_value(params)
-        )
-        next_logs = await w3.eth.get_logs(params_with_none_dropped)
-        yield next_logs
+    pass
 
 
 class AsyncRequestLogs:
@@ -471,72 +346,23 @@ class AsyncRequestLogs:
 
     def __await__(self) -> Generator[Any, None, "AsyncRequestLogs"]:
         async def closure() -> "AsyncRequestLogs":
-            if self._from_block_arg is None or self._from_block_arg == "latest":
-                self.block_number = await self.w3.eth.block_number
-                self._from_block = BlockNumber(self.block_number + 1)
-            elif is_string(self._from_block_arg) and is_hex(self._from_block_arg):
-                self._from_block = BlockNumber(
-                    hex_to_integer(cast(HexStr, self._from_block_arg))
-                )
-            else:
-                self._from_block = self._from_block_arg
-
-            return self
+            pass
 
         return closure().__await__()
 
     @property
     async def from_block(self) -> BlockNumber:
-        return self._from_block
+        pass
 
     @property
     async def to_block(self) -> BlockNumber:
-        if self._to_block is None or self._to_block == "latest":
-            to_block = await self.w3.eth.block_number
-        elif is_string(self._to_block) and is_hex(self._to_block):
-            to_block = BlockNumber(hex_to_integer(cast(HexStr, self._to_block)))
-        else:
-            to_block = self._to_block
-
-        return to_block
+        pass
 
     async def _get_filter_changes(self) -> AsyncIterator[list[LogReceipt]]:
-        self_from_block = await self.from_block
-        self_to_block = await self.to_block
-        async for start, stop in async_iter_latest_block_ranges(
-            self.w3, self_from_block, self_to_block
-        ):
-            if None in (start, stop):
-                yield []
-            else:
-                yield [
-                    item
-                    async for sublist in async_get_logs_multipart(
-                        self.w3,
-                        start,
-                        stop,
-                        self.address,
-                        self.topics,
-                        max_blocks=MAX_BLOCK_REQUEST,
-                    )
-                    for item in sublist
-                ]
+        pass
 
     async def get_logs(self) -> list[LogReceipt]:
-        self_from_block = await self.from_block
-        self_to_block = await self.to_block
-        return [
-            item
-            async for sublist in async_get_logs_multipart(
-                self.w3,
-                self_from_block,
-                self_to_block,
-                self.address,
-                self.topics,
-                max_blocks=MAX_BLOCK_REQUEST,
-            )
-            for item in sublist
-        ]
+        pass
 
 
 class AsyncRequestBlocks:
@@ -545,38 +371,22 @@ class AsyncRequestBlocks:
 
     def __await__(self) -> Generator[Any, None, "AsyncRequestBlocks"]:
         async def closure() -> "AsyncRequestBlocks":
-            self.block_number = await self.w3.eth.block_number
-            self.start_block = BlockNumber(self.block_number + 1)
-            return self
+            pass
 
         return closure().__await__()
 
     @property
     def filter_changes(self) -> AsyncIterator[list[Hash32]]:
-        return self.get_filter_changes()
+        pass
 
     async def get_filter_changes(self) -> AsyncIterator[list[Hash32]]:
-        block_range_iter = async_iter_latest_block_ranges(
-            self.w3, self.start_block, None
-        )
-        async for block_range in block_range_iter:
-            hash = await async_block_hashes_in_range(self.w3, block_range)
-            yield hash
+        pass
 
 
 async def async_block_hashes_in_range(
     w3: "AsyncWeb3[Any]", block_range: tuple[BlockNumber, BlockNumber]
 ) -> list[None | Hash32]:
-    from_block, to_block = block_range
-    if from_block is None or to_block is None:
-        return []
-
-    block_hashes = []
-    for block_number in range(from_block, to_block + 1):
-        w3_get_block = await w3.eth.get_block(BlockNumber(block_number))
-        block_hashes.append(getattr(w3_get_block, "hash", None))
-
-    return block_hashes
+    pass
 
 
 # -- middleware -- #
@@ -586,7 +396,7 @@ AsyncFilter = Union[AsyncRequestLogs, AsyncRequestBlocks]
 
 
 def _simulate_rpc_response_with_result(filter_id: str) -> "RPCResponse":
-    return {"jsonrpc": "2.0", "id": -1, "result": filter_id}
+    pass
 
 
 class LocalFilterMiddleware(Web3Middleware):
@@ -597,51 +407,7 @@ class LocalFilterMiddleware(Web3Middleware):
         super().__init__(w3)
 
     def wrap_make_request(self, make_request: MakeRequestFn) -> MakeRequestFn:
-        def middleware(method: "RPCEndpoint", params: Any) -> "RPCResponse":
-            if method in NEW_FILTER_METHODS:
-                _filter: SyncFilter
-                filter_id = to_hex(next(self.filter_id_counter))
-
-                if method == RPC.eth_newFilter:
-                    _filter = RequestLogs(
-                        cast("Web3", self._w3),
-                        **apply_key_map(FILTER_PARAMS_KEY_MAP, params[0])
-                    )
-
-                elif method == RPC.eth_newBlockFilter:
-                    _filter = RequestBlocks(cast("Web3", self._w3))
-
-                else:
-                    raise NotImplementedError(method)
-
-                self.filters[filter_id] = _filter
-                return _simulate_rpc_response_with_result(filter_id)
-
-            elif method in FILTER_CHANGES_METHODS:
-                _filter_id = params[0]
-
-                #  Pass through to filters not created by middleware
-                if _filter_id not in self.filters:
-                    return make_request(method, params)
-
-                _filter = self.filters[_filter_id]
-                if method == RPC.eth_getFilterChanges:
-                    return _simulate_rpc_response_with_result(
-                        next(_filter.filter_changes)  # type: ignore
-                    )
-
-                elif method == RPC.eth_getFilterLogs:
-                    # type ignored b/c logic prevents RequestBlocks which
-                    # doesn't implement get_logs
-                    return _simulate_rpc_response_with_result(
-                        _filter.get_logs()  # type: ignore
-                    )
-                else:
-                    raise NotImplementedError(method)
-            else:
-                return make_request(method, params)
-
-        return middleware
+        pass
 
     # -- async -- #
 
@@ -649,48 +415,4 @@ class LocalFilterMiddleware(Web3Middleware):
         self,
         make_request: AsyncMakeRequestFn,
     ) -> AsyncMakeRequestFn:
-        async def middleware(method: "RPCEndpoint", params: Any) -> "RPCResponse":
-            if method in NEW_FILTER_METHODS:
-                _filter: AsyncFilter
-                filter_id = to_hex(next(self.filter_id_counter))
-
-                if method == RPC.eth_newFilter:
-                    _filter = await AsyncRequestLogs(
-                        cast("AsyncWeb3[Any]", self._w3),
-                        **apply_key_map(FILTER_PARAMS_KEY_MAP, params[0])
-                    )
-
-                elif method == RPC.eth_newBlockFilter:
-                    _filter = await AsyncRequestBlocks(cast("AsyncWeb3[Any]", self._w3))
-
-                else:
-                    raise NotImplementedError(method)
-
-                self.async_filters[filter_id] = _filter
-                return _simulate_rpc_response_with_result(filter_id)
-
-            elif method in FILTER_CHANGES_METHODS:
-                _filter_id = params[0]
-
-                #  Pass through to filters not created by middleware
-                if _filter_id not in self.async_filters:
-                    return await make_request(method, params)
-
-                _filter = self.async_filters[_filter_id]
-                if method == RPC.eth_getFilterChanges:
-                    return _simulate_rpc_response_with_result(
-                        await _filter.filter_changes.__anext__()  # type: ignore
-                    )
-
-                elif method == RPC.eth_getFilterLogs:
-                    # type ignored b/c logic prevents RequestBlocks which
-                    # doesn't implement get_logs
-                    return _simulate_rpc_response_with_result(
-                        await _filter.get_logs()  # type: ignore
-                    )
-                else:
-                    raise NotImplementedError(method)
-            else:
-                return await make_request(method, params)
-
-        return middleware
+        pass

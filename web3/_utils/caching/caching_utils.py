@@ -73,20 +73,7 @@ def generate_cache_key(value: Any) -> str:
     """
     Generates a cache key for the *args and **kwargs
     """
-    if is_bytes(value):
-        return hashlib.md5(value).hexdigest()
-    elif is_text(value):
-        return generate_cache_key(to_bytes(text=value))
-    elif is_boolean(value) or is_null(value) or is_number(value):
-        return generate_cache_key(repr(value))
-    elif is_dict(value):
-        return generate_cache_key((key, value[key]) for key in sorted(value.keys()))
-    elif is_list_like(value) or isinstance(value, collections.abc.Generator):
-        return generate_cache_key("".join(generate_cache_key(item) for item in value))
-    else:
-        raise Web3TypeError(
-            f"Cannot generate cache key for value {value} of type {type(value)}"
-        )
+    pass
 
 
 class RequestInformation:
@@ -135,13 +122,7 @@ def is_cacheable_request(
     method: RPCEndpoint,
     params: Any,
 ) -> bool:
-    if not (provider.cache_allowed_requests and method in provider.cacheable_requests):
-        return False
-    elif method in BLOCKNUM_IN_PARAMS:
-        block_id = params[0]
-        if block_id in UNCACHEABLE_BLOCK_IDS:
-            return False
-    return True
+    pass
 
 
 # -- request caching -- #
@@ -187,30 +168,7 @@ CACHEABLE_REQUESTS = tuple(INTERNAL_VALIDATION_MAP.keys())
 
 
 def set_threshold_if_empty(provider: SYNC_PROVIDER_TYPE) -> None:
-    current_threshold = provider.request_cache_validation_threshold
-
-    if current_threshold is empty or isinstance(
-        current_threshold, RequestCacheValidationThreshold
-    ):
-        cache_allowed_requests = provider.cache_allowed_requests
-        try:
-            # turn off momentarily to avoid recursion
-            provider.cache_allowed_requests = False
-            chain_id_result = provider.make_request(RPCEndpoint("eth_chainId"), [])[
-                "result"
-            ]
-            chain_id = int(chain_id_result, 16)
-
-            if current_threshold is empty:
-                provider.request_cache_validation_threshold = (
-                    CHAIN_VALIDATION_THRESHOLD_DEFAULTS.get(
-                        chain_id, DEFAULT_VALIDATION_THRESHOLD
-                    )
-                )
-        except Exception:
-            provider.request_cache_validation_threshold = DEFAULT_VALIDATION_THRESHOLD
-        finally:
-            provider.cache_allowed_requests = cache_allowed_requests
+    pass
 
 
 def _should_cache_response(
@@ -219,45 +177,13 @@ def _should_cache_response(
     params: Sequence[Any],
     response: "RPCResponse",
 ) -> bool:
-    result = response.get("result", None)
-    if "error" in response or is_null(result):
-        return False
-
-    set_threshold_if_empty(provider)
-    if (
-        method in INTERNAL_VALIDATION_MAP
-        and provider.request_cache_validation_threshold is not None
-    ):
-        return INTERNAL_VALIDATION_MAP[method](provider, params, result)
-    return True
+    pass
 
 
 def handle_request_caching(
     func: Callable[[SYNC_PROVIDER_TYPE, RPCEndpoint, Any], "RPCResponse"],
 ) -> Callable[..., "RPCResponse"]:
-    def wrapper(
-        provider: SYNC_PROVIDER_TYPE, method: RPCEndpoint, params: Any
-    ) -> "RPCResponse":
-        if is_cacheable_request(provider, method, params):
-            request_cache = provider._request_cache
-            cache_key = generate_cache_key(
-                f"{threading.get_ident()}:{(method, params)}"
-            )
-            cache_result = request_cache.get_cache_entry(cache_key)
-            if cache_result is not None:
-                return cache_result
-            else:
-                response = func(provider, method, params)
-                if _should_cache_response(provider, method, params, response):
-                    with provider._request_cache_lock:
-                        request_cache.cache(cache_key, response)
-                return response
-        else:
-            return func(provider, method, params)
-
-    # save a reference to the decorator on the wrapped function
-    wrapper._decorator = handle_request_caching  # type: ignore
-    return wrapper
+    pass
 
 
 # -- async -- #
@@ -284,30 +210,7 @@ ASYNC_INTERNAL_VALIDATION_MAP: dict[RPCEndpoint, ASYNC_VALIDATOR_TYPE] = {
 
 
 async def async_set_threshold_if_empty(provider: ASYNC_PROVIDER_TYPE) -> None:
-    current_threshold = provider.request_cache_validation_threshold
-
-    if current_threshold is empty or isinstance(
-        current_threshold, RequestCacheValidationThreshold
-    ):
-        cache_allowed_requests = provider.cache_allowed_requests
-        try:
-            # turn off momentarily to avoid recursion
-            provider.cache_allowed_requests = False
-            chain_id_result = await provider.make_request(
-                RPCEndpoint("eth_chainId"), []
-            )
-            chain_id = int(chain_id_result["result"], 16)
-
-            if current_threshold is empty:
-                provider.request_cache_validation_threshold = (
-                    CHAIN_VALIDATION_THRESHOLD_DEFAULTS.get(
-                        chain_id, DEFAULT_VALIDATION_THRESHOLD
-                    )
-                )
-        except Exception:
-            provider.request_cache_validation_threshold = DEFAULT_VALIDATION_THRESHOLD
-        finally:
-            provider.cache_allowed_requests = cache_allowed_requests
+    pass
 
 
 async def _async_should_cache_response(
@@ -316,22 +219,7 @@ async def _async_should_cache_response(
     params: Sequence[Any],
     response: "RPCResponse",
 ) -> bool:
-    result = response.get("result", None)
-    if "error" in response or is_null(result):
-        return False
-
-    await async_set_threshold_if_empty(provider)
-    if (
-        method in ASYNC_INTERNAL_VALIDATION_MAP
-        and provider.request_cache_validation_threshold is not None
-    ):
-        cache_validator = ASYNC_INTERNAL_VALIDATION_MAP[method]
-        return (
-            await cache_validator(provider, params, result)
-            if inspect.iscoroutinefunction(cache_validator)
-            else cache_validator(provider, params, result)
-        )
-    return True
+    pass
 
 
 def async_handle_request_caching(
@@ -339,31 +227,7 @@ def async_handle_request_caching(
         [ASYNC_PROVIDER_TYPE, RPCEndpoint, Any], Coroutine[Any, Any, "RPCResponse"]
     ],
 ) -> Callable[..., Coroutine[Any, Any, "RPCResponse"]]:
-    async def wrapper(
-        provider: ASYNC_PROVIDER_TYPE, method: RPCEndpoint, params: Any
-    ) -> "RPCResponse":
-        if is_cacheable_request(provider, method, params):
-            request_cache = provider._request_cache
-            cache_key = generate_cache_key(
-                f"{threading.get_ident()}:{(method, params)}"
-            )
-            cache_result = request_cache.get_cache_entry(cache_key)
-            if cache_result is not None:
-                return cache_result
-            else:
-                response = await func(provider, method, params)
-                if await _async_should_cache_response(
-                    provider, method, params, response
-                ):
-                    async with provider._request_cache_lock:
-                        request_cache.cache(cache_key, response)
-                return response
-        else:
-            return await func(provider, method, params)
-
-    # save a reference to the decorator on the wrapped function
-    wrapper._decorator = async_handle_request_caching  # type: ignore
-    return wrapper
+    pass
 
 
 def async_handle_send_caching(
@@ -372,24 +236,7 @@ def async_handle_send_caching(
         Coroutine[Any, Any, "RPCRequest"],
     ],
 ) -> Callable[..., Coroutine[Any, Any, "RPCRequest"]]:
-    async def wrapper(
-        provider: ASYNC_PROVIDER_TYPE, method: RPCEndpoint, params: Any
-    ) -> "RPCRequest":
-        if is_cacheable_request(provider, method, params):
-            request_cache = provider._request_cache
-            cache_key = generate_cache_key(
-                f"{threading.get_ident()}:{(method, params)}"
-            )
-            cached_response = request_cache.get_cache_entry(cache_key)
-            if cached_response is not None:
-                # The request data isn't used, this just prevents a cached request from
-                # being sent - return an empty request object
-                return {"id": -1, "method": RPCEndpoint(""), "params": []}
-        return await func(provider, method, params)
-
-    # save a reference to the decorator on the wrapped function
-    wrapper._decorator = async_handle_send_caching  # type: ignore
-    return wrapper
+    pass
 
 
 def async_handle_recv_caching(
@@ -398,31 +245,4 @@ def async_handle_recv_caching(
         Coroutine[Any, Any, "RPCResponse"],
     ],
 ) -> Callable[..., Coroutine[Any, Any, "RPCResponse"]]:
-    async def wrapper(
-        provider: "PersistentConnectionProvider",
-        rpc_request: "RPCRequest",
-    ) -> "RPCResponse":
-        method = rpc_request["method"]
-        params = rpc_request["params"]
-        if is_cacheable_request(provider, method, params):
-            request_cache = provider._request_cache
-            cache_key = generate_cache_key(
-                f"{threading.get_ident()}:{(method, params)}"
-            )
-            cache_result = request_cache.get_cache_entry(cache_key)
-            if cache_result is not None:
-                return cache_result
-            else:
-                response = await func(provider, rpc_request)
-                if await _async_should_cache_response(
-                    provider, method, params, response
-                ):
-                    async with provider._request_cache_lock:
-                        request_cache.cache(cache_key, response)
-                return response
-        else:
-            return await func(provider, rpc_request)
-
-    # save a reference to the decorator on the wrapped function
-    wrapper._decorator = async_handle_recv_caching  # type: ignore
-    return wrapper
+    pass

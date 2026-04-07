@@ -70,62 +70,56 @@ class Beacon:
     def _make_get_request(
         self, endpoint_url: str, params: dict[str, str] | None = None
     ) -> dict[str, Any]:
-        uri = URI(self.base_url + endpoint_url)
-        return self._request_session_manager.json_make_get_request(
-            uri, params=params, timeout=self.request_timeout
-        )
+        pass
 
     def _make_post_request(
         self, endpoint_url: str, body: list[str] | dict[str, Any]
     ) -> dict[str, Any]:
-        uri = URI(self.base_url + endpoint_url)
-        return self._request_session_manager.json_make_post_request(
-            uri, json=body, timeout=self.request_timeout
-        )
+        pass
 
     # [ BEACON endpoints ]
 
     # states
 
     def get_genesis(self) -> dict[str, Any]:
-        return self._make_get_request(GET_GENESIS)
+        pass
 
     def get_hash_root(self, state_id: str = "head") -> dict[str, Any]:
-        return self._make_get_request(GET_HASH_ROOT.format(state_id))
+        pass
 
     def get_fork_data(self, state_id: str = "head") -> dict[str, Any]:
-        return self._make_get_request(GET_FORK_DATA.format(state_id))
+        pass
 
     def get_finality_checkpoint(self, state_id: str = "head") -> dict[str, Any]:
-        return self._make_get_request(GET_FINALITY_CHECKPOINT.format(state_id))
+        pass
 
     def get_validators(self, state_id: str = "head") -> dict[str, Any]:
-        return self._make_get_request(GET_VALIDATORS.format(state_id))
+        pass
 
     def get_validator(
         self, validator_id: str, state_id: str = "head"
     ) -> dict[str, Any]:
-        return self._make_get_request(GET_VALIDATOR.format(state_id, validator_id))
+        pass
 
     def get_validator_balances(self, state_id: str = "head") -> dict[str, Any]:
-        return self._make_get_request(GET_VALIDATOR_BALANCES.format(state_id))
+        pass
 
     def get_epoch_committees(self, state_id: str = "head") -> dict[str, Any]:
-        return self._make_get_request(GET_EPOCH_COMMITTEES.format(state_id))
+        pass
 
     def get_epoch_sync_committees(self, state_id: str = "head") -> dict[str, Any]:
-        return self._make_get_request(GET_EPOCH_SYNC_COMMITTEES.format(state_id))
+        pass
 
     def get_epoch_randao(self, state_id: str = "head") -> dict[str, Any]:
-        return self._make_get_request(GET_EPOCH_RANDAO.format(state_id))
+        pass
 
     # headers
 
     def get_block_headers(self) -> dict[str, Any]:
-        return self._make_get_request(GET_BLOCK_HEADERS)
+        pass
 
     def get_block_header(self, block_id: str) -> dict[str, Any]:
-        return self._make_get_request(GET_BLOCK_HEADER.format(block_id))
+        pass
 
     # blocks
 
@@ -133,133 +127,119 @@ class Beacon:
         return self._make_get_request(GET_BLOCK.format(block_id))
 
     def get_block_root(self, block_id: str) -> dict[str, Any]:
-        return self._make_get_request(GET_BLOCK_ROOT.format(block_id))
+        pass
 
     def get_block_attestations(self, block_id: str) -> dict[str, Any]:
-        return self._make_get_request(GET_BLOCK_ATTESTATIONS.format(block_id))
+        pass
 
     def get_blinded_blocks(self, block_id: str) -> dict[str, Any]:
-        return self._make_get_request(GET_BLINDED_BLOCKS.format(block_id))
+        pass
 
     # rewards
 
     def get_rewards(self, block_id: str) -> dict[str, Any]:
-        return self._make_get_request(GET_REWARDS.format(block_id))
+        pass
 
     # light client (untested but follows spec)
 
     def get_light_client_bootstrap_structure(
         self, block_root: HexStr
     ) -> dict[str, Any]:
-        return self._make_get_request(
-            GET_LIGHT_CLIENT_BOOTSTRAP_STRUCTURE.format(block_root)
-        )
+        pass
 
     def get_light_client_updates(self) -> dict[str, Any]:
-        return self._make_get_request(GET_LIGHT_CLIENT_UPDATES)
+        pass
 
     def get_light_client_finality_update(self) -> dict[str, Any]:
-        return self._make_get_request(GET_LIGHT_CLIENT_FINALITY_UPDATE)
+        pass
 
     def get_light_client_optimistic_update(self) -> dict[str, Any]:
-        return self._make_get_request(GET_LIGHT_CLIENT_OPTIMISTIC_UPDATE)
+        pass
 
     # pool
 
     def get_attestations(self) -> dict[str, Any]:
-        return self._make_get_request(GET_ATTESTATIONS)
+        pass
 
     def get_attester_slashings(self) -> dict[str, Any]:
-        return self._make_get_request(GET_ATTESTER_SLASHINGS)
+        pass
 
     def get_proposer_slashings(self) -> dict[str, Any]:
-        return self._make_get_request(GET_PROPOSER_SLASHINGS)
+        pass
 
     def get_voluntary_exits(self) -> dict[str, Any]:
-        return self._make_get_request(GET_VOLUNTARY_EXITS)
+        pass
 
     def get_bls_to_execution_changes(self) -> dict[str, Any]:
-        return self._make_get_request(GET_BLS_TO_EXECUTION_CHANGES)
+        pass
 
     # [ CONFIG endpoints ]
 
     def get_fork_schedule(self) -> dict[str, Any]:
-        return self._make_get_request(GET_FORK_SCHEDULE)
+        pass
 
     def get_spec(self) -> dict[str, Any]:
-        return self._make_get_request(GET_SPEC)
+        pass
 
     def get_deposit_contract(self) -> dict[str, Any]:
-        return self._make_get_request(GET_DEPOSIT_CONTRACT)
+        pass
 
     # [ DEBUG endpoints ]
 
     def get_beacon_state(self, state_id: str = "head") -> dict[str, Any]:
-        return self._make_get_request(GET_BEACON_STATE.format(state_id))
+        pass
 
     def get_beacon_heads(self) -> dict[str, Any]:
-        return self._make_get_request(GET_BEACON_HEADS)
+        pass
 
     # [ NODE endpoints ]
 
     def get_node_identity(self) -> dict[str, Any]:
-        return self._make_get_request(GET_NODE_IDENTITY)
+        pass
 
     def get_peers(self) -> dict[str, Any]:
-        return self._make_get_request(GET_PEERS)
+        pass
 
     def get_peer(self, peer_id: str) -> dict[str, Any]:
-        return self._make_get_request(GET_PEER.format(peer_id))
+        pass
 
     def get_peer_count(self) -> dict[str, Any]:
-        return self._make_get_request(GET_PEER_COUNT)
+        pass
 
     def get_health(self) -> int:
-        url = URI(self.base_url + GET_HEALTH)
-        response = self._request_session_manager.get_response_from_get_request(url)
-        return response.status_code
+        pass
 
     def get_version(self) -> dict[str, Any]:
-        return self._make_get_request(GET_VERSION)
+        pass
 
     def get_syncing(self) -> dict[str, Any]:
-        return self._make_get_request(GET_SYNCING)
+        pass
 
     # [ BLOB endpoints ]
 
     def get_blob_sidecars(
         self, block_id: str, indices: list[int] | None = None
     ) -> dict[str, Any]:
-        indices_param = {"indices": ",".join(map(str, indices))} if indices else None
-        return self._make_get_request(
-            GET_BLOB_SIDECARS.format(block_id),
-            params=indices_param,
-        )
+        pass
 
     # [ VALIDATOR endpoints ]
 
     def get_attester_duties(
         self, epoch: str, validator_indices: list[str]
     ) -> dict[str, Any]:
-        return self._make_post_request(
-            GET_ATTESTER_DUTIES.format(epoch), validator_indices
-        )
+        pass
 
     def get_block_proposer_duties(self, epoch: str) -> dict[str, Any]:
-        return self._make_get_request(GET_BLOCK_PROPOSERS_DUTIES.format(epoch))
+        pass
 
     def get_sync_committee_duties(
         self, epoch: str, validator_indices: list[str]
     ) -> dict[str, Any]:
-        return self._make_post_request(
-            GET_SYNC_COMMITTEE_DUTIES.format(epoch), validator_indices
-        )
+        pass
 
     # [ REWARDS endpoints ]
 
     def get_attestations_rewards(
         self, epoch: str, validator_indices: list[str]
     ) -> dict[str, Any]:
-        return self._make_post_request(
-            GET_ATTESTATIONS_REWARDS.format(epoch), validator_indices
-        )
+        pass

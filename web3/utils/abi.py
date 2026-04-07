@@ -83,19 +83,13 @@ from web3.types import (
 
 
 def _filter_by_signature(signature: str, contract_abi: ABI) -> list[ABIElement]:
-    return [abi for abi in contract_abi if abi_to_signature(abi) == signature]
+    pass
 
 
 def _filter_by_argument_count(
     num_arguments: int, contract_abi: ABI
 ) -> list[ABIElement]:
-    return [
-        abi
-        for abi in contract_abi
-        if abi["type"] != "fallback"
-        and abi["type"] != "receive"
-        and len(abi.get("inputs", [])) == num_arguments
-    ]
+    pass
 
 
 def _filter_by_encodability(
@@ -104,60 +98,28 @@ def _filter_by_encodability(
     kwargs: dict[str, Any],
     contract_abi: ABI,
 ) -> list[ABICallable]:
-    return [
-        cast(ABICallable, function_abi)
-        for function_abi in contract_abi
-        if check_if_arguments_can_be_encoded(
-            function_abi, *args, abi_codec=abi_codec, **kwargs
-        )
-    ]
+    pass
 
 
 def _get_constructor_function_abi(contract_abi: ABI) -> ABIConstructor:
     """
     Return the receive function ABI from the contract ABI.
     """
-    filtered_abis = filter_abi_by_type("constructor", contract_abi)
-
-    if len(filtered_abis) > 1:
-        raise MismatchedABI("Multiple constructor functions found in the contract ABI.")
-
-    if filtered_abis:
-        return filtered_abis[0]
-    else:
-        raise ABIConstructorNotFound(
-            "No constructor function was found in the contract ABI."
-        )
+    pass
 
 
 def _get_receive_function_abi(contract_abi: ABI) -> ABIReceive:
     """
     Return the receive function ABI from the contract ABI.
     """
-    filtered_abis = filter_abi_by_type("receive", contract_abi)
-
-    if len(filtered_abis) > 1:
-        raise MismatchedABI("Multiple receive functions found in the contract ABI.")
-
-    if filtered_abis:
-        return filtered_abis[0]
-    else:
-        raise ABIReceiveNotFound("No receive function was found in the contract ABI.")
+    pass
 
 
 def _get_fallback_function_abi(contract_abi: ABI) -> ABIFallback:
     """
     Return the fallback function ABI from the contract ABI.
     """
-    filtered_abis = filter_abi_by_type("fallback", contract_abi)
-
-    if len(filtered_abis) > 1:
-        raise MismatchedABI("Multiple fallback functions found in the contract ABI.")
-
-    if filtered_abis:
-        return filtered_abis[0]
-    else:
-        raise ABIFallbackNotFound("No fallback function was found in the contract ABI.")
+    pass
 
 
 def _get_any_abi_signature_with_name(
@@ -171,24 +133,7 @@ def _get_any_abi_signature_with_name(
     result is returned. Otherwise the signature without arguments is returned.
     Returns None if no ABI exists with the provided name.
     """
-    element_signatures_with_name = [
-        abi_to_signature(element)
-        for element in elements
-        if element.get("name", "") == get_name_from_abi_element_identifier(element_name)
-    ]
-
-    if len(element_signatures_with_name) == 1:
-        return element_signatures_with_name[0]
-    elif len(element_signatures_with_name) > 1:
-        # Check for function signature without args
-        signature_without_args = f"{element_name}()"
-        if signature_without_args not in element_signatures_with_name:
-            # Element without arguments not found, use the first available signature
-            return element_signatures_with_name[0]
-        else:
-            return signature_without_args
-    else:
-        return None
+    pass
 
 
 def _build_abi_input_error(
@@ -201,70 +146,7 @@ def _build_abi_input_error(
     """
     Build a string representation of the ABI input error.
     """
-    errors: dict[str, str] = dict(
-        {
-            "zero_args": "",
-            "invalid_args": "",
-            "encoding": "",
-            "unexpected_args": "",
-        }
-    )
-
-    for abi_element in abi:
-        abi_element_input_types = get_abi_input_types(abi_element)
-        abi_signature = abi_to_signature(abi_element)
-        abi_element_name = get_name_from_abi_element_identifier(abi_signature)
-        types: tuple[str, ...] = tuple()
-        aligned_args: tuple[Any, ...] = tuple()
-
-        if len(abi_element_input_types) == num_args:
-            if num_args == 0:
-                if not errors["zero_args"]:
-                    errors["zero_args"] += (
-                        "The provided identifier matches multiple elements.\n"
-                        f"If you meant to call `{abi_element_name}()`, "
-                        "please specify the full signature.\n"
-                    )
-
-                errors["zero_args"] += (
-                    f" - signature: {abi_to_signature(abi_element)}, "
-                    f"type: {abi_element['type']}\n"
-                )
-            else:
-                try:
-                    arguments = get_normalized_abi_inputs(abi_element, *args, **kwargs)
-                    types, aligned_args = get_aligned_abi_inputs(abi_element, arguments)
-                except TypeError as e:
-                    errors["invalid_args"] += (
-                        f"Signature: {abi_signature}, type: {abi_element['type']}\n"
-                        f"Arguments do not match types in `{abi_signature}`.\n"
-                        f"Error: {e}\n"
-                    )
-
-            argument_errors = ""
-            for position, (_type, arg) in enumerate(zip(types, aligned_args), start=1):
-                if abi_codec.is_encodable(_type, arg):
-                    argument_errors += f"Argument {position} value `{arg}` is valid.\n"
-                else:
-                    argument_errors += (
-                        f"Argument {position} value `{arg}` is not compatible with "
-                        f"type `{_type}`.\n"
-                    )
-
-            if argument_errors != "":
-                errors["encoding"] += (
-                    f"Signature: {abi_signature}, type: {abi_element['type']}\n"
-                    + argument_errors
-                )
-
-        else:
-            errors["unexpected_args"] += (
-                f"Signature: {abi_signature}, type: {abi_element['type']}\n"
-                f"Expected {len(abi_element_input_types)} argument(s) but received "
-                f"{num_args} argument(s).\n"
-            )
-
-    return "".join(errors.values())
+    pass
 
 
 def _mismatched_abi_error_diagnosis(
@@ -282,58 +164,7 @@ def _mismatched_abi_error_diagnosis(
     An error may result from multiple functions matching the provided signature and
     arguments or no functions are identified.
     """
-    name = get_name_from_abi_element_identifier(abi_element_identifier)
-    abis_matching_names = filter_abi_by_name(name, abi)
-    abis_matching_arg_count = [
-        abi_to_signature(abi)
-        for abi in _filter_by_argument_count(num_args, abis_matching_names)
-    ]
-    num_abis_matching_arg_count = len(abis_matching_arg_count)
-
-    if abi_codec is None:
-        abi_codec = ABICodec(default_registry)
-
-    error = "ABI Not Found!\n"
-    if num_matches == 0 and num_abis_matching_arg_count == 0:
-        error += f"No element named `{name}` with {num_args} argument(s).\n"
-    elif num_matches > 1 or num_abis_matching_arg_count > 1:
-        error += (
-            f"Found multiple elements named `{name}` that accept {num_args} "
-            "argument(s).\n"
-        )
-    elif num_abis_matching_arg_count == 1:
-        error += (
-            f"Found {num_abis_matching_arg_count} element(s) named `{name}` that "
-            f"accept {num_args} argument(s).\n"
-            "The provided arguments are not valid.\n"
-        )
-    elif num_matches == 0:
-        error += (
-            f"Unable to find an element named `{name}` that matches the provided "
-            "identifier and argument types.\n"
-        )
-    arg_types = _extract_argument_types(*args)
-    kwarg_types = dict({(k, _extract_argument_types([v])) for k, v in kwargs.items()})
-    error += (
-        f"Provided argument types: ({arg_types})\n"
-        f"Provided keyword argument types: {kwarg_types}\n\n"
-    )
-
-    if abis_matching_names:
-        error += (
-            f"Tried to find a matching ABI element named `{name}`, but encountered "
-            "the following problems:\n"
-        )
-
-        error += _build_abi_input_error(
-            abis_matching_names,
-            num_args,
-            *args,
-            abi_codec=abi_codec,
-            **kwargs,
-        )
-
-    return f"\n{error}"
+    pass
 
 
 def _extract_argument_types(*args: Sequence[Any]) -> str:
@@ -341,31 +172,14 @@ def _extract_argument_types(*args: Sequence[Any]) -> str:
     Takes a list of arguments and returns a string representation of the argument types,
     appropriately collapsing `tuple` types into the respective nested types.
     """
-    collapsed_args = []
-
-    for arg in args:
-        if is_list_like(arg):
-            collapsed_nested = []
-            for nested in arg:
-                if is_list_like(nested):
-                    collapsed_nested.append(f"({_extract_argument_types(nested)})")
-                else:
-                    collapsed_nested.append(_get_argument_readable_type(nested))
-            collapsed_args.append(",".join(collapsed_nested))
-        else:
-            collapsed_args.append(_get_argument_readable_type(arg))
-
-    return ",".join(collapsed_args)
+    pass
 
 
 def _get_argument_readable_type(arg: Any) -> str:
     """
     Returns the class name of the argument, or `address` if the argument is an address.
     """
-    if is_checksum_address(arg) or is_binary_address(arg):
-        return "address"
-
-    return arg.__class__.__name__
+    pass
 
 
 def _build_abi_filters(
@@ -390,60 +204,7 @@ def _build_abi_filters(
     ``constructor``, ``fallback``, and ``receive`` ABI elements are handled only with a
     filter by type.
     """
-    if not isinstance(abi_element_identifier, str):
-        abi_element_identifier = get_abi_element_signature(abi_element_identifier)
-
-    if abi_element_identifier in ["constructor", "fallback", "receive"]:
-        return [functools.partial(filter_abi_by_type, abi_element_identifier)]
-
-    filters: list[Callable[..., Sequence[ABIElement]]] = []
-
-    arg_count = 0
-    if args or kwargs:
-        arg_count = len(args) + len(kwargs)
-
-    # Filter by arg count only if the identifier contains arguments
-    if "()" not in abi_element_identifier and arg_count:
-        filters.append(functools.partial(_filter_by_argument_count, arg_count))
-
-    if arg_count > 0:
-        filters.append(
-            functools.partial(
-                filter_abi_by_name,
-                get_name_from_abi_element_identifier(abi_element_identifier),
-            )
-        )
-
-        if args or kwargs:
-            if abi_codec is None:
-                abi_codec = ABICodec(default_registry)
-
-            filters.append(
-                functools.partial(
-                    _filter_by_encodability,
-                    abi_codec,
-                    args,
-                    kwargs,
-                )
-            )
-
-        if "(" in abi_element_identifier:
-            filters.append(
-                functools.partial(_filter_by_signature, abi_element_identifier)
-            )
-    else:
-        filters.append(
-            functools.partial(
-                filter_abi_by_name,
-                get_name_from_abi_element_identifier(abi_element_identifier),
-            )
-        )
-        if "(" in abi_element_identifier:
-            filters.append(
-                functools.partial(_filter_by_signature, abi_element_identifier)
-            )
-
-    return filters
+    pass
 
 
 def get_abi_element_info(
@@ -501,21 +262,7 @@ def get_abi_element_info(
         >>> fn_info["arguments"]
         (7, 3)
     """
-    fn_abi = get_abi_element(
-        abi, abi_element_identifier, *args, abi_codec=abi_codec, **kwargs
-    )
-    fn_selector = encode_hex(function_abi_to_4byte_selector(fn_abi))
-    fn_inputs: tuple[Any, ...] = tuple()
-
-    if fn_abi["type"] == "fallback" or fn_abi["type"] == "receive":
-        return ABIElementInfo(abi=fn_abi, selector=fn_selector, arguments=tuple())
-    else:
-        fn_inputs = get_normalized_abi_inputs(fn_abi, *args, **kwargs)
-        _, aligned_fn_inputs = get_aligned_abi_inputs(fn_abi, fn_inputs)
-
-        return ABIElementInfo(
-            abi=fn_abi, selector=fn_selector, arguments=aligned_fn_inputs
-        )
+    pass
 
 
 def get_abi_element(
@@ -580,38 +327,7 @@ def get_abi_element(
 'type': 'uint256'}], 'payable': False, 'stateMutability': 'nonpayable', \
 'type': 'function'}
     """
-    validate_abi(abi)
-
-    if abi_codec is None:
-        abi_codec = ABICodec(default_registry)
-
-    abi_element_matches: Sequence[ABIElement] = pipe(
-        abi,
-        *_build_abi_filters(
-            abi_element_identifier,
-            *args,
-            abi_codec=abi_codec,
-            **kwargs,
-        ),
-    )
-
-    num_matches = len(abi_element_matches)
-
-    # Raise MismatchedABI unless one match is found
-    if num_matches != 1:
-        error_diagnosis = _mismatched_abi_error_diagnosis(
-            abi_element_identifier,
-            abi,
-            num_matches,
-            len(args) + len(kwargs),
-            *args,
-            abi_codec=abi_codec,
-            **kwargs,
-        )
-
-        raise MismatchedABI(error_diagnosis)
-
-    return abi_element_matches[0]
+    pass
 
 
 def check_if_arguments_can_be_encoded(
@@ -653,28 +369,7 @@ def check_if_arguments_can_be_encoded(
             >>> check_if_arguments_can_be_encoded(abi, *[7, 3], **{})
             True
     """
-    if abi_element["type"] == "fallback" or abi_element["type"] == "receive":
-        return True
-
-    try:
-        arguments = get_normalized_abi_inputs(abi_element, *args, **kwargs)
-    except TypeError:
-        return False
-
-    if len(abi_element.get("inputs", ())) != len(arguments):
-        return False
-
-    try:
-        types, aligned_args = get_aligned_abi_inputs(abi_element, arguments)
-    except TypeError:
-        return False
-
-    if abi_codec is None:
-        abi_codec = ABICodec(default_registry)
-
-    return all(
-        abi_codec.is_encodable(_type, arg) for _type, arg in zip(types, aligned_args)
-    )
+    pass
 
 
 @deprecated_for("use get_abi_element instead")
@@ -710,28 +405,7 @@ def get_event_abi(
         >>> get_event_abi(abi, 'MyEvent')
         {'type': 'event', 'name': 'MyEvent', 'inputs': []}
     """
-    filters: list[functools.partial[Sequence[ABIElement]]] = [
-        functools.partial(filter_abi_by_type, "event"),
-    ]
-
-    if event_name is None or event_name == "":
-        raise Web3ValidationError(
-            "event_name is required in order to match an event ABI."
-        )
-
-    filters.append(functools.partial(filter_abi_by_name, event_name))
-
-    if argument_names is not None:
-        filters.append(functools.partial(filter_by_argument_name, argument_names))
-
-    event_abi_candidates = cast(Sequence[ABIEvent], pipe(abi, *filters))
-
-    if len(event_abi_candidates) == 1:
-        return event_abi_candidates[0]
-    elif len(event_abi_candidates) == 0:
-        raise Web3ValueError("No matching events found")
-    else:
-        raise Web3ValueError("Multiple events found")
+    pass
 
 
 def get_event_log_topics(
@@ -766,14 +440,7 @@ def get_event_log_topics(
         >>> get_event_log_topics(abi, [keccak_signature, '0x1', '0x2'])
         ['0x1', '0x2']
     """
-    if event_abi["anonymous"]:
-        return topics
-    elif not topics or len(topics) == 0:
-        raise MismatchedABI("Expected non-anonymous event to have 1 or more topics")
-    elif event_abi_to_log_topic(event_abi) != log_topic_to_bytes(topics[0]):
-        raise MismatchedABI("The event signature did not match the provided ABI")
-    else:
-        return topics[1:]
+    pass
 
 
 def log_topic_to_bytes(
@@ -793,4 +460,4 @@ def log_topic_to_bytes(
         >>> log_topic_to_bytes('0xa12fd1')
         b'\xa1/\xd1'
     """
-    return hexstr_if_str(to_bytes, log_topic)
+    pass

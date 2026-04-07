@@ -55,46 +55,19 @@ to_integer_if_hex = apply_formatter_if(is_string, hex_to_integer)
 
 @curry
 def _validate_chain_id(web3_chain_id: int, chain_id: int) -> int:
-    chain_id_int = to_integer_if_hex(chain_id)
-    if chain_id_int == web3_chain_id:
-        return chain_id
-    else:
-        raise Web3ValidationError(
-            f"The transaction declared chain ID {chain_id_int!r}, "
-            f"but the connected node is on {web3_chain_id!r}"
-        )
+    pass
 
 
 def _check_extradata_length(val: Any) -> Any:
-    if not isinstance(val, (str, int, bytes)):
-        return val
-    result = HexBytes(val)
-    if len(result) > MAX_EXTRADATA_LENGTH:
-        raise ExtraDataLengthError(
-            f"The field extraData is {len(result)} bytes, but should be "
-            f"{MAX_EXTRADATA_LENGTH}. It is quite likely that you are "
-            "connected to a POA chain. Refer to "
-            "http://web3py.readthedocs.io/en/stable/middleware.html#proof-of-authority "
-            f"for more details. The full extraData is: {result!r}"
-        )
-    return val
+    pass
 
 
 def _transaction_normalizer(transaction: TxParams) -> TxParams:
-    return dissoc(transaction, "chainId")
+    pass
 
 
 def _transaction_param_validator(web3_chain_id: int) -> Callable[..., Any]:
-    transactions_params_validators = {
-        "chainId": apply_formatter_if(
-            # Bypass `validate_chain_id` if chainId can't be determined
-            lambda _: is_not_null(web3_chain_id),
-            _validate_chain_id(web3_chain_id),
-        ),
-    }
-    return apply_formatter_at_index(
-        apply_formatters_to_dict(transactions_params_validators), 0
-    )
+    pass
 
 
 BLOCK_VALIDATORS = {
@@ -113,35 +86,20 @@ METHODS_TO_VALIDATE = [
 
 
 def _chain_id_validator(web3_chain_id: int) -> Callable[..., Any]:
-    return compose(
-        apply_formatter_at_index(_transaction_normalizer, 0),
-        _transaction_param_validator(web3_chain_id),
-    )
+    pass
 
 
 def _build_formatters_dict(
     request_formatters: dict[RPCEndpoint, Any],
 ) -> FormattersDict:
-    return dict(
-        request_formatters=request_formatters,
-        result_formatters={
-            RPC.eth_getBlockByHash: block_validator,
-            RPC.eth_getBlockByNumber: block_validator,
-        },
-    )
+    pass
 
 
 # -- sync -- #
 
 
 def build_method_validators(w3: "Web3", method: RPCEndpoint) -> FormattersDict:
-    request_formatters = {}
-    if RPCEndpoint(method) in METHODS_TO_VALIDATE:
-        w3_chain_id = w3.eth.chain_id
-        for method in METHODS_TO_VALIDATE:
-            request_formatters[method] = _chain_id_validator(w3_chain_id)
-
-    return _build_formatters_dict(request_formatters)
+    pass
 
 
 # -- async --- #
@@ -150,13 +108,7 @@ def build_method_validators(w3: "Web3", method: RPCEndpoint) -> FormattersDict:
 async def async_build_method_validators(
     async_w3: "AsyncWeb3[Any]", method: RPCEndpoint
 ) -> FormattersDict:
-    request_formatters: Formatters = {}
-    if RPCEndpoint(method) in METHODS_TO_VALIDATE:
-        w3_chain_id = await async_w3.eth.chain_id
-        for method in METHODS_TO_VALIDATE:
-            request_formatters[method] = _chain_id_validator(w3_chain_id)
-
-    return _build_formatters_dict(request_formatters)
+    pass
 
 
 ValidationMiddleware = FormattingMiddlewareBuilder.build(

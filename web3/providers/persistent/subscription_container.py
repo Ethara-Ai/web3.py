@@ -25,29 +25,22 @@ class SubscriptionContainer:
         return iter(self.subscriptions)
 
     def add_subscription(self, subscription: EthSubscription[Any]) -> None:
-        self.subscriptions.append(subscription)
-        self.subscriptions_by_id[subscription.id] = subscription
-        self.subscriptions_by_label[subscription.label] = subscription
+        pass
 
     def remove_subscription(self, subscription: EthSubscription[Any]) -> None:
-        self.subscriptions.remove(subscription)
-        self.subscriptions_by_id.pop(subscription.id)
-        self.subscriptions_by_label.pop(subscription.label)
+        pass
 
     def get_by_id(self, sub_id: HexStr) -> EthSubscription[Any]:
-        return self.subscriptions_by_id.get(sub_id)
+        pass
 
     def get_by_label(self, label: str) -> EthSubscription[Any]:
-        return self.subscriptions_by_label.get(label)
+        pass
 
     @property
     def handler_subscriptions(self) -> list[EthSubscription[Any]]:
-        return [sub for sub in self.subscriptions if sub._handler is not None]
+        pass
 
     def get_handler_subscription_by_id(
         self, sub_id: HexStr
     ) -> EthSubscription[Any] | None:
-        sub = self.get_by_id(sub_id)
-        if sub and sub._handler:
-            return sub
-        return None
+        pass

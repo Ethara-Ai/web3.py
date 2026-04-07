@@ -97,7 +97,7 @@ class BaseProvider:
         """
         Check if the provider is currently batching requests.
         """
-        return self._batching_context.get() is not None
+        pass
 
     def request_func(
         self, w3: "Web3", middleware_onion: MiddlewareOnion
@@ -109,20 +109,7 @@ class BaseProvider:
         @returns a function that calls all the middleware and
             eventually self.make_request()
         """
-        middleware: tuple[Middleware, ...] = middleware_onion.as_tuple_of_middleware()
-
-        cache_key = self._request_func_cache[0]
-        if cache_key != middleware:
-            self._request_func_cache = (
-                middleware,
-                combine_middleware(
-                    middleware=middleware,
-                    w3=w3,
-                    provider_request_fn=self.make_request,
-                ),
-            )
-
-        return self._request_func_cache[-1]
+        pass
 
     def make_request(self, method: RPCEndpoint, params: Any) -> RPCResponse:
         raise NotImplementedError("Providers must implement this method")
@@ -139,76 +126,26 @@ class JSONBaseProvider(BaseProvider):
         self.request_counter = itertools.count()
 
     def encode_rpc_request(self, method: RPCEndpoint, params: Any) -> bytes:
-        rpc_dict = {
-            "jsonrpc": "2.0",
-            "method": method,
-            "params": params or [],
-            "id": next(self.request_counter),
-        }
-        encoded = FriendlyJsonSerde().json_encode(rpc_dict, Web3JsonEncoder)
-        return to_bytes(text=encoded)
+        pass
 
     @staticmethod
     def decode_rpc_response(raw_response: bytes) -> RPCResponse:
-        text_response = to_text(raw_response)
-        return cast(RPCResponse, FriendlyJsonSerde().json_decode(text_response))
+        pass
 
     def is_connected(self, show_traceback: bool = False) -> bool:
-        try:
-            response = self.make_request(RPCEndpoint("web3_clientVersion"), [])
-        except OSError as e:
-            if show_traceback:
-                raise ProviderConnectionError(
-                    f"Problem connecting to provider with error: {type(e)}: {e}"
-                )
-            return False
-
-        if "error" in response:
-            if show_traceback:
-                raise ProviderConnectionError(
-                    f"Error received from provider: {response}"
-                )
-            return False
-
-        if response["jsonrpc"] == "2.0":
-            return True
-        else:
-            if show_traceback:
-                raise ProviderConnectionError(f"Bad jsonrpc version: {response}")
-            return False
+        pass
 
     #  -- batch requests -- #
 
     def batch_request_func(
         self, w3: "Web3", middleware_onion: MiddlewareOnion
     ) -> Callable[..., list[RPCResponse] | RPCResponse]:
-        middleware: tuple[Middleware, ...] = middleware_onion.as_tuple_of_middleware()
-
-        cache_key = self._batch_request_func_cache[0]
-        if cache_key != middleware:
-            accumulator_fn = self.make_batch_request
-            for mw in reversed(middleware):
-                initialized = mw(w3)
-                # type ignore bc in order to wrap the method, we have to call
-                # `wrap_make_batch_request` with the accumulator_fn as the argument
-                # which breaks the type hinting for this particular case.
-                accumulator_fn = initialized.wrap_make_batch_request(  # type: ignore
-                    accumulator_fn
-                )
-            self._batch_request_func_cache = (middleware, accumulator_fn)
-
-        return self._batch_request_func_cache[-1]
+        pass
 
     def encode_batch_rpc_request(
         self, requests: list[tuple[RPCEndpoint, Any]]
     ) -> bytes:
-        return (
-            b"["
-            + b", ".join(
-                self.encode_rpc_request(method, params) for method, params in requests
-            )
-            + b"]"
-        )
+        pass
 
     def make_batch_request(
         self, requests: list[tuple[RPCEndpoint, Any]]

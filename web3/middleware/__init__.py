@@ -69,11 +69,7 @@ def combine_middleware(
     and passes these args through the request processors, makes the request, and passes
     the response through the response processors.
     """
-    accumulator_fn = provider_request_fn
-    for mw in reversed(middleware):
-        # initialize the middleware and wrap the accumulator function down the stack
-        accumulator_fn = mw(w3).wrap_make_request(accumulator_fn)
-    return accumulator_fn
+    pass
 
 
 async def async_combine_middleware(
@@ -86,12 +82,7 @@ async def async_combine_middleware(
     and passes these args through the request processors, makes the request, and passes
     the response through the response processors.
     """
-    accumulator_fn = provider_request_fn
-    for mw in reversed(middleware):
-        # initialize the middleware and wrap the accumulator function down the stack
-        initialized = mw(async_w3)
-        accumulator_fn = await initialized.async_wrap_make_request(accumulator_fn)
-    return accumulator_fn
+    pass
 
 
 __all__ = [

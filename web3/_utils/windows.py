@@ -23,13 +23,10 @@ class NamedPipe:
             raise OSError(err)
 
     def recv(self, max_length: int) -> str:
-        (err, data) = win32file.ReadFile(self.handle, max_length)
-        if err:
-            raise OSError(err)
-        return data
+        pass
 
     def sendall(self, data: str) -> tuple[int, int]:
-        return win32file.WriteFile(self.handle, data)
+        pass
 
     def close(self) -> None:
-        self.handle.close()
+        pass

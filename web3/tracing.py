@@ -42,18 +42,16 @@ class Tracing(Module):
 
     @property
     def default_block(self) -> BlockIdentifier:
-        return self._default_block
+        pass
 
     @default_block.setter
     def default_block(self, value: BlockIdentifier) -> None:
-        self._default_block = value
+        pass
 
     def trace_replay_transaction_munger(
         self, block_identifier: _Hash32 | BlockIdentifier, mode: TraceMode = None
     ) -> tuple[BlockIdentifier | _Hash32, TraceMode]:
-        if mode is None:
-            mode = ["trace"]
-        return (block_identifier, mode)
+        pass
 
     trace_replay_transaction: Method[Callable[..., BlockTrace]] = Method(
         RPC.trace_replayTransaction,
@@ -85,17 +83,7 @@ class Tracing(Module):
         mode: TraceMode = None,
         block_identifier: BlockIdentifier | None = None,
     ) -> tuple[TxParams, TraceMode, BlockIdentifier]:
-        if mode is None:
-            mode = ["trace"]
-        if "from" not in transaction and is_checksum_address(
-            self.w3.eth.default_account
-        ):
-            transaction = assoc(transaction, "from", self.w3.eth.default_account)
-
-        if block_identifier is None:
-            block_identifier = self.default_block
-
-        return (transaction, mode, block_identifier)
+        pass
 
     trace_call: Method[Callable[..., BlockTrace]] = Method(
         RPC.trace_call,
@@ -105,9 +93,7 @@ class Tracing(Module):
     def trace_transactions_munger(
         self, raw_transaction: HexStr, mode: TraceMode = None
     ) -> tuple[HexStr, TraceMode]:
-        if mode is None:
-            mode = ["trace"]
-        return raw_transaction, mode
+        pass
 
     trace_raw_transaction: Method[Callable[..., BlockTrace]] = Method(
         RPC.trace_rawTransaction,

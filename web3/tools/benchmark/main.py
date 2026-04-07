@@ -54,44 +54,19 @@ parser.add_argument(
 
 
 def build_web3_http(endpoint_uri: str) -> Web3:
-    wait_for_http(endpoint_uri)
-    _w3 = Web3(
-        HTTPProvider(endpoint_uri),
-        middleware=[GasPriceStrategyMiddleware, BufferedGasEstimateMiddleware],
-    )
-    return _w3
+    pass
 
 
 async def build_async_w3_http(endpoint_uri: str) -> AsyncWeb3[Any]:
-    await wait_for_aiohttp(endpoint_uri)
-    _w3 = AsyncWeb3(
-        AsyncHTTPProvider(endpoint_uri),
-        middleware=[GasPriceStrategyMiddleware, BufferedGasEstimateMiddleware],
-    )
-    return _w3
+    pass
 
 
 def sync_benchmark(func: Callable[..., Any], n: int) -> float | str:
-    try:
-        starttime = timeit.default_timer()
-        for _ in range(n):
-            func()
-        endtime = timeit.default_timer()
-        execution_time = endtime - starttime
-        return execution_time
-    except Exception:
-        return "N/A"
+    pass
 
 
 async def async_benchmark(func: Callable[..., Any], n: int) -> float | str:
-    try:
-        starttime = timeit.default_timer()
-        for result in asyncio.as_completed([func() for _ in range(n)]):
-            await result
-        execution_time = timeit.default_timer() - starttime
-        return execution_time
-    except Exception:
-        return "N/A"
+    pass
 
 
 def main(logger: logging.Logger, num_calls: int) -> None:
@@ -159,16 +134,7 @@ def main(logger: logging.Logger, num_calls: int) -> None:
             def benchmark(
                 method: dict[str, Any], loop: asyncio.AbstractEventLoop = loop
             ) -> None:
-                outcomes: dict[str, str | float] = defaultdict(lambda: "N/A")
-                outcomes["name"] = method["name"]
-                outcomes["HTTPProvider"] = sync_benchmark(
-                    method["exec"],
-                    num_calls,
-                )
-                outcomes["AsyncHTTPProvider"] = loop.run_until_complete(
-                    async_benchmark(method["async_exec"], num_calls)
-                )
-                print_entry(logger, outcomes)
+                pass
 
             print_header(logger, num_calls)
 

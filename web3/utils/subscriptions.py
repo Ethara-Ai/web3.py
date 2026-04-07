@@ -75,27 +75,7 @@ def handler_wrapper(
     handler: EthSubscriptionHandler | None,
 ) -> EthSubscriptionHandler | None:
     """Wrap the handler to add bookkeeping and context creation."""
-    if handler is None:
-        return None
-
-    async def wrapped_handler(
-        context: EthSubscriptionContext[TSubscription, TSubscriptionResult],
-    ) -> None:
-        sub = context.subscription
-        sub.handler_call_count += 1
-        sub.manager.total_handler_calls += 1
-        sub.manager.logger.debug(
-            "Subscription handler called.\n"
-            "    label: %s\n"
-            "    call count: %s\n"
-            "    total handler calls: %s",
-            sub.label,
-            sub.handler_call_count,
-            sub.manager.total_handler_calls,
-        )
-        await handler(context)
-
-    return wrapped_handler
+    pass
 
 
 class EthSubscription(Generic[TSubscriptionResult]):
@@ -120,7 +100,7 @@ class EthSubscription(Generic[TSubscriptionResult]):
 
     @property
     def _default_label(self) -> str:
-        return f"{self.__class__.__name__}{self.subscription_params}"
+        pass
 
     @classmethod
     def _create_type_aware_subscription(
@@ -131,74 +111,22 @@ class EthSubscription(Generic[TSubscriptionResult]):
         label: str | None = None,
         parallelize: bool | None = None,
     ) -> "EthSubscription[Any]":
-        subscription_type = subscription_params[0]
-        subscription_arg = (
-            subscription_params[1] if len(subscription_params) > 1 else None
-        )
-        if subscription_type == "newHeads":
-            return NewHeadsSubscription(
-                handler=handler,
-                handler_context=handler_context,
-                label=label,
-                parallelize=parallelize,
-            )
-        elif subscription_type == "logs":
-            subscription_arg = subscription_arg or {}
-            return LogsSubscription(
-                **subscription_arg,
-                handler=handler,
-                handler_context=handler_context,
-                label=label,
-                parallelize=parallelize,
-            )
-        elif subscription_type == "newPendingTransactions":
-            subscription_arg = subscription_arg or False
-            return PendingTxSubscription(
-                full_transactions=subscription_arg,
-                handler=handler,
-                handler_context=handler_context,
-                label=label,
-                parallelize=parallelize,
-            )
-        elif subscription_type == "syncing":
-            return SyncingSubscription(
-                handler=handler,
-                handler_context=handler_context,
-                label=label,
-                parallelize=parallelize,
-            )
-        else:
-            params = (
-                (subscription_type, subscription_arg)
-                if subscription_arg
-                else (subscription_type,)
-            )
-            return cls(
-                params,
-                handler=handler,
-                handler_context=handler_context,
-                label=label,
-                parallelize=parallelize,
-            )
+        pass
 
     @property
     def subscription_params(self) -> Sequence[Any]:
-        return self._subscription_params
+        pass
 
     @property
     def label(self) -> str:
-        if not self._label:
-            self._label = self._default_label
-        return self._label
+        pass
 
     @property
     def id(self) -> HexStr:
-        if not self._id:
-            raise Web3ValueError("No `id` found for subscription.")
-        return self._id
+        pass
 
     async def unsubscribe(self) -> bool:
-        return await self.manager.unsubscribe(self)
+        pass
 
 
 LogsSubscriptionContext = EthSubscriptionContext[

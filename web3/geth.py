@@ -86,7 +86,7 @@ def admin_start_params_munger(
     cors: str = "",
     apis: str = "eth,net,web3",
 ) -> tuple[str, int, str, str]:
-    return (host, port, cors, apis)
+    pass
 
 
 class GethAdmin(Module):
@@ -147,7 +147,7 @@ class GethDebug(Module):
         transaction_hash: _Hash32,
         trace_config: TraceConfig | None = None,
     ) -> tuple[_Hash32, TraceConfig]:
-        return (transaction_hash, trace_config)
+        pass
 
     trace_transaction: Method[
         Callable[
@@ -182,7 +182,7 @@ class AsyncGethTxPool(Module):
     )
 
     async def content(self) -> TxPoolContent:
-        return await self._content()
+        pass
 
     _inspect: Method[Callable[[], Awaitable[TxPoolInspect]]] = Method(
         RPC.txpool_inspect,
@@ -190,7 +190,7 @@ class AsyncGethTxPool(Module):
     )
 
     async def inspect(self) -> TxPoolInspect:
-        return await self._inspect()
+        pass
 
     _status: Method[Callable[[], Awaitable[TxPoolStatus]]] = Method(
         RPC.txpool_status,
@@ -198,7 +198,7 @@ class AsyncGethTxPool(Module):
     )
 
     async def status(self) -> TxPoolStatus:
-        return await self._status()
+        pass
 
 
 class AsyncGethAdmin(Module):
@@ -214,7 +214,7 @@ class AsyncGethAdmin(Module):
     )
 
     async def add_peer(self, node_url: EnodeURI) -> bool:
-        return await self._add_peer(node_url)
+        pass
 
     _datadir: Method[Callable[[], Awaitable[str]]] = Method(
         RPC.admin_datadir,
@@ -222,7 +222,7 @@ class AsyncGethAdmin(Module):
     )
 
     async def datadir(self) -> str:
-        return await self._datadir()
+        pass
 
     _node_info: Method[Callable[[], Awaitable[NodeInfo]]] = Method(
         RPC.admin_nodeInfo,
@@ -230,7 +230,7 @@ class AsyncGethAdmin(Module):
     )
 
     async def node_info(self) -> NodeInfo:
-        return await self._node_info()
+        pass
 
     _peers: Method[Callable[[], Awaitable[list[Peer]]]] = Method(
         RPC.admin_peers,
@@ -238,7 +238,7 @@ class AsyncGethAdmin(Module):
     )
 
     async def peers(self) -> list[Peer]:
-        return await self._peers()
+        pass
 
     # start_http and stop_http
 
@@ -259,10 +259,10 @@ class AsyncGethAdmin(Module):
         cors: str = "",
         apis: str = "eth,net,web3",
     ) -> bool:
-        return await self._start_http(host, port, cors, apis)
+        pass
 
     async def stop_http(self) -> bool:
-        return await self._stop_http()
+        pass
 
     # start_ws and stop_ws
 
@@ -283,10 +283,10 @@ class AsyncGethAdmin(Module):
         cors: str = "",
         apis: str = "eth,net,web3",
     ) -> bool:
-        return await self._start_ws(host, port, cors, apis)
+        pass
 
     async def stop_ws(self) -> bool:
-        return await self._stop_ws()
+        pass
 
 
 class AsyncGethDebug(Module):
@@ -316,7 +316,7 @@ class AsyncGethDebug(Module):
         transaction_hash: _Hash32,
         trace_config: TraceConfig | None = None,
     ) -> CallTrace | PrestateTrace | OpcodeTrace | FourByteTrace | DiffModeTrace:
-        return await self._trace_transaction(transaction_hash, trace_config)
+        pass
 
 
 class AsyncGeth(Module):

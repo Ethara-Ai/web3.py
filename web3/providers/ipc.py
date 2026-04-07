@@ -41,18 +41,7 @@ from .base import (
 
 
 def get_ipc_socket(ipc_path: str, timeout: float = 2.0) -> socket.socket:
-    if sys.platform == "win32":
-        # On Windows named pipe is used. Simulate socket with it.
-        from web3._utils.windows import (
-            NamedPipe,
-        )
-
-        return NamedPipe(ipc_path)
-    else:
-        sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        sock.connect(ipc_path)
-        sock.settimeout(timeout)
-        return sock
+    pass
 
 
 class PersistentSocket:
@@ -86,29 +75,14 @@ class PersistentSocket:
             self.sock = None
 
     def _open(self) -> socket.socket:
-        return get_ipc_socket(self.ipc_path)
+        pass
 
     def reset(self) -> socket.socket:
-        self.sock.close()
-        self.sock = self._open()
-        return self.sock
+        pass
 
 
 def get_default_ipc_path() -> str:
-    if sys.platform == "darwin":
-        return os.path.expanduser(os.path.join("~", "Library", "Ethereum", "geth.ipc"))
-
-    elif sys.platform.startswith("linux") or sys.platform.startswith("freebsd"):
-        return os.path.expanduser(os.path.join("~", ".ethereum", "geth.ipc"))
-
-    elif sys.platform == "win32":
-        return r"\\.\pipe\geth.ipc"
-
-    else:
-        raise Web3ValueError(
-            f"Unsupported platform '{sys.platform}'. Only darwin/linux/win32/"
-            "freebsd are supported.  You must specify the ipc_path"
-        )
+    pass
 
 
 def get_dev_ipc_path() -> str:
@@ -159,58 +133,18 @@ class IPCProvider(JSONBaseProvider):
         return f"<{self.__class__.__name__} {self.ipc_path}>"
 
     def _make_request(self, request: bytes) -> RPCResponse:
-        with self._lock, self._socket as sock:
-            try:
-                sock.sendall(request + b"\n")
-            except BrokenPipeError:
-                # one extra attempt, then give up
-                sock = self._socket.reset()
-                sock.sendall(request)
-
-            raw_response = b""
-            with Timeout(self.timeout) as timeout:
-                while True:
-                    try:
-                        raw_response += sock.recv(4096)
-                    except TimeoutError:
-                        timeout.sleep(0)
-                        continue
-                    if raw_response == b"":
-                        timeout.sleep(0)
-                    elif has_valid_json_rpc_ending(raw_response):
-                        try:
-                            response = self.decode_rpc_response(raw_response)
-                        except JSONDecodeError:
-                            timeout.sleep(0)
-                            continue
-                        else:
-                            return response
-                    else:
-                        timeout.sleep(0)
-                        continue
+        pass
 
     @handle_request_caching
     def make_request(self, method: RPCEndpoint, params: Any) -> RPCResponse:
-        self.logger.debug(
-            "Making request IPC. Path: %s, Method: %s", self.ipc_path, method
-        )
-        request = self.encode_rpc_request(method, params)
-        return self._make_request(request)
+        pass
 
     def make_batch_request(
         self, requests: list[tuple[RPCEndpoint, Any]]
     ) -> list[RPCResponse]:
-        self.logger.debug("Making batch request IPC. Path: %s", self.ipc_path)
-        request_data = self.encode_batch_rpc_request(requests)
-        response = cast(list[RPCResponse], self._make_request(request_data))
-        return sort_batch_response_by_response_ids(response)
+        pass
 
 
 # A valid JSON RPC response can only end in } or ] http://www.jsonrpc.org/specification
 def has_valid_json_rpc_ending(raw_response: bytes) -> bool:
-    stripped_raw_response = raw_response.rstrip()
-    for valid_ending in [b"}", b"]"]:
-        if stripped_raw_response.endswith(valid_ending):
-            return True
-    else:
-        return False
+    pass

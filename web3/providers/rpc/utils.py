@@ -61,13 +61,7 @@ def check_if_retry_on_failure(
     method: RPCEndpoint,
     allowlist: Sequence[str] = None,
 ) -> bool:
-    if allowlist is None:
-        allowlist = REQUEST_RETRY_ALLOWLIST
-
-    if method in allowlist or method.split("_")[0] in allowlist:
-        return True
-    else:
-        return False
+    pass
 
 
 class ExceptionRetryConfiguration(BaseModel):

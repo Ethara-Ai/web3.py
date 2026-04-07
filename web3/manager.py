@@ -125,11 +125,11 @@ class RequestManager:
 
     @property
     def provider(self) -> Union["BaseProvider", "AsyncBaseProvider"]:
-        return self._provider
+        pass
 
     @provider.setter
     def provider(self, provider: Union["BaseProvider", "AsyncBaseProvider"]) -> None:
-        self._provider = provider
+        pass
 
     @staticmethod
     def get_default_middleware() -> list[tuple[Middleware, str]]:
@@ -137,13 +137,7 @@ class RequestManager:
         List the default middleware for the request manager.
         Documentation should remain in sync with these defaults.
         """
-        return [
-            (GasPriceStrategyMiddleware, "gas_price_strategy"),
-            (ENSNameToAddressMiddleware, "ens_name_to_address"),
-            (AttributeDictMiddleware, "attrdict"),
-            (ValidationMiddleware, "validation"),
-            (BufferedGasEstimateMiddleware, "gas_estimate"),
-        ]
+        pass
 
     #
     # Provider requests and response
@@ -151,23 +145,12 @@ class RequestManager:
     def _make_request(
         self, method: RPCEndpoint | Callable[..., RPCEndpoint], params: Any
     ) -> RPCResponse:
-        provider = cast("BaseProvider", self.provider)
-        request_func = provider.request_func(
-            cast("Web3", self.w3), cast("MiddlewareOnion", self.middleware_onion)
-        )
-        self.logger.debug("Making request. Method: %s", method)
-        return request_func(method, params)
+        pass
 
     async def _coro_make_request(
         self, method: RPCEndpoint | Callable[..., RPCEndpoint], params: Any
     ) -> RPCResponse:
-        provider = cast("AsyncBaseProvider", self.provider)
-        request_func = await provider.request_func(
-            cast("AsyncWeb3[Any]", self.w3),
-            cast("MiddlewareOnion", self.middleware_onion),
-        )
-        self.logger.debug("Making request. Method: %s", method)
-        return await request_func(method, params)
+        pass
 
     #
     # formatted_response parses and validates JSON-RPC responses for expected
@@ -185,35 +168,7 @@ class RequestManager:
         error_formatters: Callable[..., Any] | None = None,
         null_result_formatters: Callable[..., Any] | None = None,
     ) -> Any:
-        is_subscription_response = (
-            response.get("method") == "eth_subscription"
-            and response.get("params") is not None
-            and response["params"].get("subscription") is not None
-            and response["params"].get("result") is not None
-        )
-
-        validate_rpc_response_and_raise_if_error(
-            response,
-            error_formatters,
-            is_subscription_response=is_subscription_response,
-            logger=self.logger,
-            params=params,
-        )
-
-        # format results
-        if "result" in response:
-            # Null values for result should apply null_result_formatters
-            # Skip when result not present in the response (fallback to False)
-            if response.get("result", False) in NULL_RESPONSES:
-                apply_null_result_formatters(null_result_formatters, response, params)
-            return response.get("result")
-
-        # response from eth_subscription includes response["params"]["result"]
-        elif is_subscription_response:
-            return {
-                "subscription": response["params"]["subscription"],
-                "result": response["params"]["result"],
-            }
+        pass
 
     def request_blocking(
         self,
@@ -225,10 +180,7 @@ class RequestManager:
         """
         Make a synchronous request using the provider
         """
-        response = self._make_request(method, params)
-        return self.formatted_response(
-            response, params, error_formatters, null_result_formatters
-        )
+        pass
 
     async def coro_request(
         self,
@@ -240,10 +192,7 @@ class RequestManager:
         """
         Coroutine for making a request using the provider
         """
-        response = await self._coro_make_request(method, params)
-        return self.formatted_response(
-            response, params, error_formatters, null_result_formatters
-        )
+        pass
 
     # -- batch requests management -- #
 
@@ -251,11 +200,7 @@ class RequestManager:
         """
         Context manager for making batch requests
         """
-        if not isinstance(
-            self.provider, (AsyncJSONBaseProvider, JSONBaseProvider, AutoProvider)
-        ):
-            raise Web3TypeError("Batch requests are not supported by this provider.")
-        return RequestBatcher(self.w3)
+        pass
 
     def _make_batch_request(
         self, requests_info: list[tuple[tuple["RPCEndpoint", Any], tuple[Any, ...]]]
@@ -263,27 +208,7 @@ class RequestManager:
         """
         Make a batch request using the provider
         """
-        provider = cast(JSONBaseProvider, self.provider)
-        request_func = provider.batch_request_func(
-            cast("Web3", self.w3), cast("MiddlewareOnion", self.middleware_onion)
-        )
-        response = request_func(
-            [
-                (method, params)
-                for (method, params), _response_formatters in requests_info
-            ]
-        )
-
-        if isinstance(response, list):
-            # expected format
-            formatted_responses = [
-                self._format_batched_response(info, cast(RPCResponse, resp))
-                for info, resp in zip(requests_info, response)
-            ]
-            return list(formatted_responses)
-        else:
-            # expect a single response with an error
-            raise_error_for_batch_response(response, self.logger)
+        pass
 
     async def _async_make_batch_request(
         self,
@@ -294,32 +219,7 @@ class RequestManager:
         """
         Make an asynchronous batch request using the provider
         """
-        provider = cast(AsyncJSONBaseProvider, self.provider)
-        request_func = await provider.batch_request_func(
-            cast("AsyncWeb3[Any]", self.w3),
-            cast("MiddlewareOnion", self.middleware_onion),
-        )
-        # since we add items to the batch without awaiting, we unpack the coroutines
-        # and await them all here
-        unpacked_requests_info = await asyncio.gather(*requests_info)
-        response = await request_func(
-            [
-                (method, params)
-                for (method, params), _response_formatters in unpacked_requests_info
-            ]
-        )
-
-        if isinstance(response, list):
-            # expected format
-            response = cast(list[RPCResponse], response)
-            formatted_responses = [
-                self._format_batched_response(info, resp)
-                for info, resp in zip(unpacked_requests_info, response)
-            ]
-            return list(formatted_responses)
-        else:
-            # expect a single response with an error
-            raise_error_for_batch_response(response, self.logger)
+        pass
 
     async def _async_send_batch(
         self, requests: list[tuple["RPCEndpoint", Any]]
@@ -327,39 +227,13 @@ class RequestManager:
         """
         Send a batch request via socket.
         """
-        if not isinstance(self._provider, PersistentConnectionProvider):
-            raise Web3TypeError(
-                "Only providers that maintain an open, persistent connection "
-                "can send batch requests."
-            )
-        send_func = await self._provider.send_batch_func(
-            cast("AsyncWeb3[Any]", self.w3),
-            cast("MiddlewareOnion", self.middleware_onion),
-        )
-        self.logger.debug(
-            "Sending batch request to open socket connection: %s",
-            self._provider.get_endpoint_uri_or_ipc_path(),
-        )
-        return await send_func(requests)
+        pass
 
     async def _async_recv_batch(self, requests: list[RPCRequest]) -> list[RPCResponse]:
         """
         Receive a batch request via socket.
         """
-        if not isinstance(self._provider, PersistentConnectionProvider):
-            raise Web3TypeError(
-                "Only providers that maintain an open, persistent connection "
-                "can receive batch requests."
-            )
-        recv_func = await self._provider.recv_batch_func(
-            cast("AsyncWeb3[Any]", self.w3),
-            cast("MiddlewareOnion", self.middleware_onion),
-        )
-        self.logger.debug(
-            "Receiving batch request from open socket connection: %s",
-            self._provider.get_endpoint_uri_or_ipc_path(),
-        )
-        return await recv_func(requests)
+        pass
 
     async def _async_make_socket_batch_request(
         self,
@@ -370,59 +244,14 @@ class RequestManager:
         """
         Send and receive a batch request via a socket.
         """
-        if not isinstance(self._provider, PersistentConnectionProvider):
-            raise Web3TypeError(
-                "Only providers that maintain an open, persistent connection "
-                "can send and receive batch requests."
-            )
-
-        unpacked_requests_info = await asyncio.gather(*requests_info)
-        reqs = [req for req, _ in unpacked_requests_info]
-        response_formatters = [resp_f for _, resp_f in unpacked_requests_info]
-
-        requests = await self._async_send_batch(reqs)
-
-        for i, request in enumerate(requests):
-            self._provider._request_processor.cache_request_information(
-                request["id"],
-                request["method"],
-                request["params"],
-                response_formatters=response_formatters[i],
-            )
-
-        responses = await self._async_recv_batch(requests)
-        if isinstance(responses, list):
-            # expected format
-            return [
-                cast(RPCResponse, await self._process_response(resp))
-                for resp in responses
-            ]
-        else:
-            # expect a single response with an error
-            raise_error_for_batch_response(responses, self.logger)
+        pass
 
     def _format_batched_response(
         self,
         requests_info: tuple[tuple[RPCEndpoint, Any], Sequence[Any]],
         response: RPCResponse,
     ) -> RPCResponse:
-        result_formatters, error_formatters, null_result_formatters = requests_info[1]
-        validate_rpc_response_and_raise_if_error(
-            response,
-            error_formatters,
-            is_subscription_response=False,
-            logger=self.logger,
-            params=requests_info[0][1],
-        )
-        return apply_result_formatters(
-            result_formatters,
-            self.formatted_response(
-                response,
-                requests_info[0][1],
-                error_formatters,
-                null_result_formatters,
-            ),
-        )
+        pass
 
     # -- persistent connection -- #
 
@@ -435,173 +264,32 @@ class RequestManager:
             tuple[dict[str, Callable[..., Any]], Callable[..., Any], Callable[..., Any]]
         ) = None,
     ) -> RPCResponse:
-        provider = cast(PersistentConnectionProvider, self._provider)
-        self.logger.debug(
-            "Making request to open socket connection and waiting for response: %s,\n"
-            "    method: %s,\n"
-            "    params: %s",
-            provider.get_endpoint_uri_or_ipc_path(),
-            method,
-            params,
-        )
-        rpc_request = await self.send(method, params)
-        provider._request_processor.cache_request_information(
-            rpc_request["id"],
-            rpc_request["method"],
-            rpc_request["params"],
-            response_formatters=response_formatters or ((), (), ()),
-        )
-        return await self.recv_for_request(rpc_request)
+        pass
 
     async def send(self, method: RPCEndpoint, params: Any) -> RPCRequest:
-        provider = cast(PersistentConnectionProvider, self._provider)
-        async_w3 = cast("AsyncWeb3[Any]", self.w3)
-        middleware_onion = cast("MiddlewareOnion", self.middleware_onion)
-        send_func = await provider.send_func(
-            async_w3,
-            middleware_onion,
-        )
-        self.logger.debug(
-            "Sending request to open socket connection: %s,\n"
-            "    method: %s,\n"
-            "    params: %s",
-            provider.get_endpoint_uri_or_ipc_path(),
-            method,
-            params,
-        )
-        return await send_func(method, params)
+        pass
 
     async def recv_for_request(self, rpc_request: RPCRequest) -> RPCResponse:
-        provider = cast(PersistentConnectionProvider, self._provider)
-        async_w3 = cast("AsyncWeb3[Any]", self.w3)
-        middleware_onion = cast("MiddlewareOnion", self.middleware_onion)
-        recv_func = await provider.recv_func(
-            async_w3,
-            middleware_onion,
-        )
-        self.logger.debug(
-            "Getting response for request from open socket connection:\n"
-            "    request: %s",
-            rpc_request,
-        )
-        response = await recv_func(rpc_request)
-        try:
-            return cast(RPCResponse, await self._process_response(response))
-        except Exception:
-            response_id_key = generate_cache_key(response["id"])
-            provider._request_processor._request_information_cache.pop(response_id_key)
-            raise
+        pass
 
     async def recv(self) -> RPCResponse | FormattedEthSubscriptionResponse:
-        provider = cast(PersistentConnectionProvider, self._provider)
-        self.logger.debug(
-            "Getting next response from open socket connection: %s",
-            provider.get_endpoint_uri_or_ipc_path(),
-        )
-        # pop from the queue since the listener task is responsible for reading
-        # directly from the socket
-        request_response_cache = self._request_processor._request_response_cache
-        _key, response = await request_response_cache.async_await_and_popitem(
-            last=False,
-            timeout=provider.request_timeout,
-        )
-        return await self._process_response(response)
+        pass
 
     def _persistent_message_stream(self) -> "_AsyncPersistentMessageStream":
-        return _AsyncPersistentMessageStream(self)
+        pass
 
     async def _get_next_message(self) -> FormattedEthSubscriptionResponse:
-        return await self._message_stream().__anext__()
+        pass
 
     async def _message_stream(
         self,
     ) -> AsyncGenerator[FormattedEthSubscriptionResponse, None]:
-        if not isinstance(self._provider, PersistentConnectionProvider):
-            raise Web3TypeError(
-                "Only providers that maintain an open, persistent connection "
-                "can listen to streams."
-            )
-        async_w3 = cast("AsyncWeb3[Any]", self.w3)
-
-        if self._provider._message_listener_task is None:
-            raise ProviderConnectionError(
-                "No listener found for persistent connection."
-            )
-
-        while True:
-            try:
-                response = await self._request_processor.pop_raw_response(
-                    subscription=True
-                )
-                # if the subscription was unsubscribed from, we won't have a formatted
-                # response because we lost the request information.
-                sub_id = response.get(
-                    "subscription", response.get("params", {}).get("subscription")
-                )
-                if async_w3.subscription_manager.get_by_id(sub_id):
-                    # if active subscription, process and yield the formatted response
-                    formatted_sub_response = cast(
-                        FormattedEthSubscriptionResponse,
-                        await self._process_response(response),
-                    )
-                    yield formatted_sub_response
-                else:
-                    # if not an active sub, skip processing and continue
-                    continue
-            except TaskNotRunning as e:
-                await asyncio.sleep(0)
-                self._provider._handle_listener_task_exceptions()
-                self.logger.error("Stopping message stream: %s", e.message)
-                return
+        pass
 
     async def _process_response(
         self, response: RPCResponse
     ) -> RPCResponse | FormattedEthSubscriptionResponse:
-        provider = cast(PersistentConnectionProvider, self._provider)
-        request_info = self._request_processor.get_request_information_for_response(
-            response
-        )
-
-        if request_info is None:
-            self.logger.debug("No cache key found for response, returning raw response")
-            return response
-        else:
-            if request_info.method == "eth_subscribe" and "result" in response.keys():
-                # if response for the initial eth_subscribe request, which returns the
-                # subscription id
-                subscription_id = response["result"]
-                cache_key = generate_cache_key(subscription_id)
-                if cache_key not in self._request_processor._request_information_cache:
-                    # cache by subscription id in order to process each response for the
-                    # subscription as it comes in
-                    request_info.subscription_id = subscription_id
-                    provider.logger.debug(
-                        "Caching eth_subscription info:\n"
-                        "    cache_key=%s,\n"
-                        "    request_info=%s",
-                        cache_key,
-                        request_info.__dict__,
-                    )
-                    self._request_processor._request_information_cache.cache(
-                        cache_key, request_info
-                    )
-
-            # pipe response back through middleware response processors
-            if len(request_info.middleware_response_processors) > 0:
-                response = pipe(response, *request_info.middleware_response_processors)
-
-            (
-                result_formatters,
-                error_formatters,
-                null_formatters,
-            ) = request_info.response_formatters
-            partly_formatted_response = self.formatted_response(
-                response,
-                request_info.params,
-                error_formatters,
-                null_formatters,
-            )
-            return apply_result_formatters(result_formatters, partly_formatted_response)
+        pass
 
 
 class _AsyncPersistentMessageStream:

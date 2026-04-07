@@ -37,7 +37,7 @@ TValue = TypeVar("TValue")
 
 
 def hex_to_integer(value: HexStr) -> int:
-    return int(value, 16)
+    pass
 
 
 integer_to_hex = hex
@@ -59,15 +59,7 @@ def map_collection(func: Callable[..., TReturn], collection: Any) -> Any:
     Apply func to each element of a collection, or value of a dictionary.
     If the value is not a collection, return it unmodified
     """
-    datatype = type(collection)
-    if isinstance(collection, Mapping):
-        return datatype((key, func(val)) for key, val in collection.items())
-    if is_string(collection):
-        return collection
-    elif isinstance(collection, Iterable):
-        return datatype(map(func, collection))
-    else:
-        return collection
+    pass
 
 
 @reject_recursive_repeats
@@ -77,26 +69,18 @@ def recursive_map(func: Callable[..., TReturn], data: Any) -> TReturn:
     Define func so that it only applies to the type of value that you
     want it to apply to.
     """
-
-    def recurse(item: Any) -> TReturn:
-        return recursive_map(func, item)
-
-    items_mapped = map_collection(recurse, data)
-    return func(items_mapped)
+    pass
 
 
 def static_return(value: TValue) -> Callable[..., TValue]:
     def inner(*args: Any, **kwargs: Any) -> TValue:
-        return value
+        pass
 
     return inner
 
 
 def static_result(value: TValue) -> Callable[..., dict[str, TValue]]:
-    def inner(*args: Any, **kwargs: Any) -> dict[str, TValue]:
-        return {"result": value}
-
-    return inner
+    pass
 
 
 @curry
@@ -112,15 +96,11 @@ def apply_key_map(
 
 
 def is_array_of_strings(value: Any) -> bool:
-    if not is_list_like(value):
-        return False
-    return all(is_string(item) for item in value)
+    pass
 
 
 def is_array_of_dicts(value: Any) -> bool:
-    if not is_list_like(value):
-        return False
-    return all(is_dict(item) for item in value)
+    pass
 
 
 @curry
@@ -137,11 +117,7 @@ def apply_error_formatters(
     error_formatters: Callable[..., Any],
     response: RPCResponse,
 ) -> RPCResponse:
-    if error_formatters:
-        formatted_resp = pipe(response, error_formatters)
-        return formatted_resp
-    else:
-        return response
+    pass
 
 
 def apply_null_result_formatters(
@@ -149,8 +125,4 @@ def apply_null_result_formatters(
     response: RPCResponse,
     params: Any | None = None,
 ) -> RPCResponse:
-    if null_result_formatters:
-        formatted_resp = pipe(params, null_result_formatters)
-        return formatted_resp
-    else:
-        return response
+    pass

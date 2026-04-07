@@ -34,26 +34,9 @@ class BufferedGasEstimateMiddleware(Web3Middleware):
     """
 
     def request_processor(self, method: "RPCEndpoint", params: Any) -> Any:
-        if method == "eth_sendTransaction":
-            transaction = params[0]
-            if "gas" not in transaction:
-                transaction = assoc(
-                    transaction,
-                    "gas",
-                    hex(get_buffered_gas_estimate(cast("Web3", self._w3), transaction)),
-                )
-                params = (transaction,)
-        return method, params
+        pass
 
     # -- async -- #
 
     async def async_request_processor(self, method: "RPCEndpoint", params: Any) -> Any:
-        if method == "eth_sendTransaction":
-            transaction = params[0]
-            if "gas" not in transaction:
-                gas_estimate = await async_get_buffered_gas_estimate(
-                    cast("AsyncWeb3[Any]", self._w3), transaction
-                )
-                transaction = assoc(transaction, "gas", hex(gas_estimate))
-                params = (transaction,)
-        return method, params
+        pass

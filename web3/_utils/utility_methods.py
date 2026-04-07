@@ -22,8 +22,7 @@ def all_in_dict(
     :return:       True if ALL values exist in keys;
                    False if NOT ALL values exist in keys
     """
-    d = dict(d)
-    return all(_ in d for _ in values)
+    pass
 
 
 def any_in_dict(
@@ -38,8 +37,7 @@ def any_in_dict(
     :return:       True if ANY value exists in keys;
                    False if NONE of the values exist in keys
     """
-    d = dict(d)
-    return any(_ in d for _ in values)
+    pass
 
 
 def none_in_dict(
@@ -54,7 +52,7 @@ def none_in_dict(
     :return:       True if NONE of the values exist in keys;
                    False if ANY value exists in keys
     """
-    return not any_in_dict(values, d)
+    pass
 
 
 def either_set_is_a_subset(
@@ -74,9 +72,4 @@ def either_set_is_a_subset(
     :return:            True if one set's intersection with the other set is greater
                         than or equal to the given percentage of the other set.
     """
-    threshold = percentage / 100
-
-    return (
-        len(set1.intersection(set2)) >= len(set1) * threshold
-        or len(set2.intersection(set1)) >= len(set2) * threshold
-    )
+    pass

@@ -57,11 +57,11 @@ if TYPE_CHECKING:
 
 
 def is_named_block(value: Any) -> bool:
-    return value in {"latest", "earliest", "safe", "finalized"}
+    pass
 
 
 def is_hexstr(value: Any) -> bool:
-    return is_string(value) and is_hex(value)
+    pass
 
 
 to_integer_if_hex = apply_formatter_if(is_hexstr, hex_to_integer)
@@ -352,10 +352,7 @@ result_formatters: dict[RPCEndpoint, Callable[..., Any]] | None = {
 
 
 def guess_from(w3: "Web3", _: TxParams) -> ChecksumAddress:
-    if w3.eth.accounts and len(w3.eth.accounts) > 0:
-        return w3.eth.accounts[0]
-
-    return None
+    pass
 
 
 @curry
@@ -363,11 +360,7 @@ def fill_default(
     field: str, guess_func: Callable[..., Any], w3: "Web3", transaction: TxParams
 ) -> TxParams:
     # type ignored b/c TxParams keys must be string literal types
-    if field in transaction and transaction[field] is not None:  # type: ignore
-        return transaction
-    else:
-        guess_val = guess_func(w3, transaction)
-        return assoc(transaction, field, guess_val)
+    pass
 
 
 # --- async --- #
@@ -376,10 +369,7 @@ def fill_default(
 async def async_guess_from(
     async_w3: "AsyncWeb3[Any]", _: TxParams
 ) -> ChecksumAddress | None:
-    accounts = await async_w3.eth.accounts
-    if accounts is not None and len(accounts) > 0:
-        return accounts[0]
-    return None
+    pass
 
 
 @curry
@@ -390,11 +380,7 @@ async def async_fill_default(
     transaction: TxParams,
 ) -> TxParams:
     # type ignored b/c TxParams keys must be string literal types
-    if field in transaction and transaction[field] is not None:  # type: ignore
-        return transaction
-    else:
-        guess_val = await guess_func(async_w3, transaction)
-        return assoc(transaction, field, guess_val)
+    pass
 
 
 # --- define middleware --- #
@@ -402,35 +388,12 @@ async def async_fill_default(
 
 class DefaultTransactionFieldsMiddleware(Web3Middleware):
     def request_processor(self, method: "RPCEndpoint", params: Any) -> Any:
-        if method in (
-            "eth_call",
-            "eth_estimateGas",
-            "eth_sendTransaction",
-            "eth_createAccessList",
-        ):
-            fill_default_from = fill_default("from", guess_from, self._w3)
-            filled_transaction = pipe(
-                params[0],
-                fill_default_from,
-            )
-            params = [filled_transaction] + list(params)[1:]
-        return method, params
+        pass
 
     # --- async --- #
 
     async def async_request_processor(self, method: "RPCEndpoint", params: Any) -> Any:
-        if method in (
-            "eth_call",
-            "eth_estimateGas",
-            "eth_sendTransaction",
-            "eth_createAccessList",
-        ):
-            filled_transaction = await async_fill_default(
-                "from", async_guess_from, self._w3, params[0]
-            )
-            params = [filled_transaction] + list(params)[1:]
-
-        return method, params
+        pass
 
 
 ethereum_tester_middleware = FormattingMiddlewareBuilder.build(

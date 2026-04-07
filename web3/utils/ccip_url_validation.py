@@ -31,75 +31,16 @@ BLOCKED_IP_NETWORKS = [
 
 
 def validate_ccip_url_scheme(url: str, allow_http: bool = False) -> None:
-    parsed = urlparse(url)
-    scheme = parsed.scheme.lower()
-
-    if scheme == "https":
-        return
-
-    if scheme == "http" and allow_http:
-        return
-
-    if scheme == "http":
-        raise Web3ValidationError(
-            f"CCIP Read request to non-HTTPS URL '{url}' is not allowed. "
-            "Set ``ccip_read_allow_http=True`` on the provider to allow HTTP URLs."
-        )
-
-    raise Web3ValidationError(
-        f"CCIP Read request with scheme '{scheme}' is not allowed. "
-        "Only HTTPS URLs are permitted."
-    )
+    pass
 
 
 def _check_ip_blocked(ip_str: str) -> bool:
-    try:
-        addr = ipaddress.ip_address(ip_str)
-    except ValueError:
-        return False
-    return any(addr in network for network in BLOCKED_IP_NETWORKS)
+    pass
 
 
 def validate_ccip_url_host(url: str) -> None:
-    parsed = urlparse(url)
-    hostname = parsed.hostname
-    if not hostname:
-        raise Web3ValidationError(f"CCIP Read URL '{url}' has no hostname.")
-
-    try:
-        addrinfos = socket.getaddrinfo(hostname, None)
-    except socket.gaierror:
-        raise Web3ValidationError(
-            f"CCIP Read URL hostname '{hostname}' could not be resolved."
-        )
-
-    for addrinfo in addrinfos:
-        ip_str = str(addrinfo[4][0])
-        if _check_ip_blocked(ip_str):
-            raise Web3ValidationError(
-                f"CCIP Read request to '{url}' is not allowed: "
-                f"resolved IP '{ip_str}' is in a blocked private/reserved range."
-            )
+    pass
 
 
 async def async_validate_ccip_url_host(url: str) -> None:
-    parsed = urlparse(url)
-    hostname = parsed.hostname
-    if not hostname:
-        raise Web3ValidationError(f"CCIP Read URL '{url}' has no hostname.")
-
-    loop = asyncio.get_running_loop()
-    try:
-        addrinfos = await loop.run_in_executor(None, socket.getaddrinfo, hostname, None)
-    except socket.gaierror:
-        raise Web3ValidationError(
-            f"CCIP Read URL hostname '{hostname}' could not be resolved."
-        )
-
-    for addrinfo in addrinfos:
-        ip_str = str(addrinfo[4][0])
-        if _check_ip_blocked(ip_str):
-            raise Web3ValidationError(
-                f"CCIP Read request to '{url}' is not allowed: "
-                f"resolved IP '{ip_str}' is in a blocked private/reserved range."
-            )
+    pass

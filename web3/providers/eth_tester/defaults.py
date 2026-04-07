@@ -117,7 +117,7 @@ def without_eth_tester(
     # workaround for: https://github.com/pytoolz/cytoolz/issues/103
     # @functools.wraps(fn)
     def inner(eth_tester: "EthereumTester", params: TParams) -> TReturn:
-        return fn(params)
+        pass
 
     return inner
 
@@ -127,34 +127,26 @@ def without_params(
 ) -> Callable[["EthereumTester", TParams], TReturn]:
     # workaround for: https://github.com/pytoolz/cytoolz/issues/103
     # @functools.wraps(fn)
-    def inner(eth_tester: "EthereumTester", params: Any) -> TReturn:
-        return fn(eth_tester)
-
-    return inner
+    pass
 
 
 @curry
 def preprocess_params(
     eth_tester: "EthereumTester", params: Any, preprocessor_fn: Callable[..., Any]
 ) -> tuple["EthereumTester", Callable[..., Any]]:
-    return eth_tester, preprocessor_fn(params)
+    pass
 
 
 def static_return(value: TValue) -> Callable[..., TValue]:
     def inner(*args: Any, **kwargs: Any) -> TValue:
-        return value
+        pass
 
     return inner
 
 
 def client_version(eth_tester: "EthereumTester", params: Any) -> str:
     # TODO: account for the backend that is in use.
-    from eth_tester import (
-        __version__,
-    )
-
-    v = sys.version_info
-    return f"EthereumTester/{__version__}/{sys.platform}/python{v.major}.{v.minor}.{v.micro}"  # noqa: E501
+    pass
 
 
 @curry
@@ -179,10 +171,7 @@ null_if_indexerror = null_if_excepts(IndexError)
 def get_transaction_by_block_hash_and_index(
     eth_tester: "EthereumTester", params: Any
 ) -> TxReceipt:
-    block_hash, transaction_index = params
-    block = eth_tester.get_block_by_hash(block_hash, full_transactions=True)
-    transaction = block["transactions"][transaction_index]
-    return transaction
+    pass
 
 
 @null_if_indexerror
@@ -190,22 +179,15 @@ def get_transaction_by_block_hash_and_index(
 def get_transaction_by_block_number_and_index(
     eth_tester: "EthereumTester", params: Any
 ) -> TxReceipt:
-    block_number, transaction_index = params
-    block = eth_tester.get_block_by_number(block_number, full_transactions=True)
-    transaction = block["transactions"][transaction_index]
-    return transaction
+    pass
 
 
 def create_log_filter(eth_tester: "EthereumTester", params: Any) -> int:
-    filter_params = params[0]
-    filter_id = eth_tester.create_log_filter(**filter_params)
-    return filter_id
+    pass
 
 
 def get_logs(eth_tester: "EthereumTester", params: Any) -> list[LogReceipt]:
-    filter_params = params[0]
-    logs = eth_tester.get_logs(**filter_params)
-    return logs
+    pass
 
 
 def _generate_random_private_key() -> HexStr:
@@ -213,12 +195,12 @@ def _generate_random_private_key() -> HexStr:
     WARNING: This is not a secure way to generate private keys and should only
     be used for testing purposes.
     """
-    return encode_hex(bytes(bytearray(random.randint(0, 255) for _ in range(32))))
+    pass
 
 
 @without_params
 def create_new_account(eth_tester: "EthereumTester") -> HexAddress:
-    return eth_tester.add_account(_generate_random_private_key())
+    pass
 
 
 API_ENDPOINTS = {

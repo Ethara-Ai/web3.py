@@ -44,36 +44,36 @@ class BaseENS:
 
     @property
     def strict_bytes_type_checking(self) -> bool:
-        return self.w3.strict_bytes_type_checking
+        pass
 
     @strict_bytes_type_checking.setter
     def strict_bytes_type_checking(self, strict_bytes_type_check: bool) -> None:
-        self.w3.strict_bytes_type_checking = strict_bytes_type_check
+        pass
 
     @staticmethod
     @wraps(label_to_hash)
     def labelhash(label: str) -> HexBytes:
-        return label_to_hash(label)
+        pass
 
     @staticmethod
     @wraps(raw_name_to_hash)
     def namehash(name: str) -> HexBytes:
-        return raw_name_to_hash(name)
+        pass
 
     @staticmethod
     @wraps(normalize_name)
     def nameprep(name: str) -> str:
-        return normalize_name(name)
+        pass
 
     @staticmethod
     @wraps(is_valid_name)
     def is_valid_name(name: str) -> bool:
-        return is_valid_name(name)
+        pass
 
     @staticmethod
     @wraps(address_to_reverse_domain)
     def reverse_domain(address: ChecksumAddress) -> str:
-        return address_to_reverse_domain(address)
+        pass
 
     @staticmethod
     def parent(name: str) -> str:
@@ -91,11 +91,7 @@ class BaseENS:
         :return: the parent for the provided ENS name
         :rtype: str
         """
-        if not name:
-            return ""
-
-        labels = name.split(".")
-        return "" if len(labels) == 1 else ".".join(labels[1:])
+        pass
 
     def _decode_ensip10_resolve_data(
         self,
@@ -104,24 +100,11 @@ class BaseENS:
         fn_name: str,
     ) -> Any:
         # avoid getting 2 resolver functions named `addr`
-        func = (
-            extended_resolver.get_function_by_signature("addr(bytes32)")
-            if fn_name == "addr"
-            else extended_resolver.get_function_by_name(fn_name)
-        )
-        output_types = get_abi_output_types(func.abi)
-        decoded = self.w3.codec.decode(output_types, contract_call_result)
-
-        # if decoding a single value, return that value - else, return the tuple
-        return decoded[0] if len(decoded) == 1 else decoded
+        pass
 
     def _type_aware_resolver(
         self,
         address: ChecksumAddress,
         func: str,
     ) -> Union["Contract", "AsyncContract"]:
-        return (
-            self._reverse_resolver_contract(address=address)
-            if func == "name"
-            else self._resolver_contract(address=address)
-        )
+        pass

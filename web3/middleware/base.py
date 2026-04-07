@@ -48,94 +48,46 @@ class Web3Middleware:
     # -- sync -- #
 
     def wrap_make_request(self, make_request: "MakeRequestFn") -> "MakeRequestFn":
-        def middleware(method: "RPCEndpoint", params: Any) -> "RPCResponse":
-            method, params = self.request_processor(method, params)
-            return self.response_processor(method, make_request(method, params))
-
-        return middleware
+        pass
 
     def wrap_make_batch_request(
         self, make_batch_request: "MakeBatchRequestFn"
     ) -> "MakeBatchRequestFn":
-        def middleware(
-            requests_info: list[tuple["RPCEndpoint", Any]],
-        ) -> Union[list["RPCResponse"], "RPCResponse"]:
-            req_processed = [
-                self.request_processor(method, params)
-                for (method, params) in requests_info
-            ]
-            response = make_batch_request(req_processed)
-            if not isinstance(response, list):
-                # RPC errors return only one response with the error object
-                return response
-
-            methods, _params = zip(*req_processed)
-            formatted_responses = [
-                self.response_processor(m, r) for m, r in zip(methods, response)
-            ]
-            return formatted_responses
-
-        return middleware
+        pass
 
     def request_processor(self, method: "RPCEndpoint", params: Any) -> Any:
-        return method, params
+        pass
 
     def response_processor(
         self, method: "RPCEndpoint", response: "RPCResponse"
     ) -> "RPCResponse":
-        return response
+        pass
 
     # -- async -- #
 
     async def async_wrap_make_request(
         self, make_request: "AsyncMakeRequestFn"
     ) -> "AsyncMakeRequestFn":
-        async def middleware(method: "RPCEndpoint", params: Any) -> "RPCResponse":
-            method, params = await self.async_request_processor(method, params)
-            return await self.async_response_processor(
-                method,
-                await make_request(method, params),
-            )
-
-        return middleware
+        pass
 
     async def async_wrap_make_batch_request(
         self, make_batch_request: "AsyncMakeBatchRequestFn"
     ) -> "AsyncMakeBatchRequestFn":
-        async def middleware(
-            requests_info: list[tuple["RPCEndpoint", Any]],
-        ) -> Union[list["RPCResponse"], "RPCResponse"]:
-            req_processed = [
-                await self.async_request_processor(method, params)
-                for (method, params) in requests_info
-            ]
-            response = await make_batch_request(req_processed)
-            if not isinstance(response, list):
-                # RPC errors return only one response with the error object
-                return response
-
-            methods, _params = zip(*req_processed)
-            formatted_responses = [
-                await self.async_response_processor(m, r)
-                for m, r in zip(methods, response)
-            ]
-            return formatted_responses
-
-        return middleware
+        pass
 
     async def async_request_processor(
         self,
         method: "RPCEndpoint",
         params: Any,
     ) -> Any:
-        return method, params
+        pass
 
     async def async_response_processor(
         self,
         method: "RPCEndpoint",
         response: "RPCResponse",
     ) -> "RPCResponse":
-        return response
+        pass
 
 
 class Web3MiddlewareBuilder(Web3Middleware):

@@ -72,26 +72,7 @@ def _sanitize_addresses(
     :param address: A single address or a list of addresses.
     :return: A list of ChecksumAddress.
     """
-    address_set: set[ChecksumAddress] = set()
-    for arg in address:
-        if not arg:
-            continue
-        elif isinstance(arg, str) or isinstance(arg, bytes):
-            address_set.add(arg)
-        elif isinstance(arg, list):
-            address_set.update(arg)
-        else:
-            raise Web3ValueError(
-                f"Unsupported type for `address` parameter: {type(address)}"
-            )
-
-    if not address_set:
-        return []
-    else:
-        for addr in address_set:
-            validate_address(addr)
-
-        return list(address_set) if len(address_set) > 1 else address_set.pop()
+    pass
 
 
 def construct_event_filter_params(
@@ -104,34 +85,7 @@ def construct_event_filter_params(
     to_block: BlockIdentifier | None = None,
     address: ChecksumAddress | list[ChecksumAddress] | None = None,
 ) -> tuple[list[list[HexStr | None]], FilterParams]:
-    filter_params: FilterParams = {}
-    topic_set: Sequence[HexStr] = construct_event_topic_set(
-        event_abi, abi_codec, argument_filters
-    )
-
-    if topics is not None:
-        if len(topic_set) > 1:
-            raise Web3TypeError(
-                "Merging the topics argument with topics generated "
-                "from argument_filters is not supported."
-            )
-        topic_set = topics
-
-    filter_params["topics"] = topic_set
-
-    sanitized_addresses = _sanitize_addresses(address, contract_address)
-    if sanitized_addresses:
-        filter_params["address"] = sanitized_addresses
-
-    if from_block is not None:
-        filter_params["fromBlock"] = from_block
-
-    if to_block is not None:
-        filter_params["toBlock"] = to_block
-
-    data_filters_set = construct_event_data_set(event_abi, abi_codec, argument_filters)
-
-    return data_filters_set, filter_params
+    pass
 
 
 class BaseFilter:
@@ -153,29 +107,23 @@ class BaseFilter:
         Hook for subclasses to change the format of the value that is passed
         into the callback functions.
         """
-        return entry
+        pass
 
     def is_valid_entry(self, entry: LogReceipt) -> bool:
         """
         Hook for subclasses to implement additional filtering layers.
         """
-        return True
+        pass
 
     def _filter_valid_entries(
         self, entries: Collection[LogReceipt]
     ) -> Iterator[LogReceipt]:
-        return filter(self.is_valid_entry, entries)
+        pass
 
     def _format_log_entries(
         self, log_entries: Iterator[LogReceipt] | None = None
     ) -> list[LogReceipt]:
-        if log_entries is None:
-            return []
-
-        formatted_log_entries = [
-            self.format_entry(log_entry) for log_entry in log_entries
-        ]
-        return formatted_log_entries
+        pass
 
 
 class Filter(BaseFilter):
@@ -184,16 +132,10 @@ class Filter(BaseFilter):
         super().__init__(filter_id)
 
     def get_new_entries(self) -> list[LogReceipt]:
-        log_entries = self._filter_valid_entries(
-            self.eth_module.get_filter_changes(self.filter_id)
-        )
-        return self._format_log_entries(log_entries)
+        pass
 
     def get_all_entries(self) -> list[LogReceipt]:
-        log_entries = self._filter_valid_entries(
-            self.eth_module.get_filter_logs(self.filter_id)
-        )
-        return self._format_log_entries(log_entries)
+        pass
 
 
 class AsyncFilter(BaseFilter):
@@ -202,14 +144,10 @@ class AsyncFilter(BaseFilter):
         super().__init__(filter_id)
 
     async def get_new_entries(self) -> list[LogReceipt]:
-        filter_changes = await self.eth_module.get_filter_changes(self.filter_id)
-        log_entries = self._filter_valid_entries(filter_changes)
-        return self._format_log_entries(log_entries)
+        pass
 
     async def get_all_entries(self) -> list[LogReceipt]:
-        filter_logs = await self.eth_module.get_filter_logs(self.filter_id)
-        log_entries = self._filter_valid_entries(filter_logs)
-        return self._format_log_entries(log_entries)
+        pass
 
 
 class BlockFilter(Filter):
@@ -246,9 +184,7 @@ class LogFilter(Filter):
         super().__init__(*args, **kwargs)
 
     def format_entry(self, entry: LogReceipt) -> LogReceipt:
-        if self.log_entry_formatter:
-            return self.log_entry_formatter(entry)
-        return entry
+        pass
 
     def set_data_filters(
         self, data_filter_set: Collection[tuple[TypeStr, Any]]
@@ -259,16 +195,10 @@ class LogFilter(Filter):
         Expects a set of tuples with the type and value, e.g.:
         (('uint256', [12345, 54321]), ('string', ('a-single-string',)))
         """
-        self.data_filter_set = data_filter_set
-        if any(data_filter_set):
-            self.data_filter_set_function = match_fn(
-                self.eth_module.codec, data_filter_set
-            )
+        pass
 
     def is_valid_entry(self, entry: LogReceipt) -> bool:
-        if not self.data_filter_set:
-            return True
-        return bool(self.data_filter_set_function(entry["data"]))
+        pass
 
 
 class AsyncLogFilter(AsyncFilter):
@@ -289,9 +219,7 @@ class AsyncLogFilter(AsyncFilter):
         super().__init__(*args, **kwargs)
 
     def format_entry(self, entry: LogReceipt) -> LogReceipt:
-        if self.log_entry_formatter:
-            return self.log_entry_formatter(entry)
-        return entry
+        pass
 
     def set_data_filters(
         self, data_filter_set: Collection[tuple[TypeStr, Any]]
@@ -302,20 +230,14 @@ class AsyncLogFilter(AsyncFilter):
         Expects a set of tuples with the type and value, e.g.:
         (('uint256', [12345, 54321]), ('string', ('a-single-string',)))
         """
-        self.data_filter_set = data_filter_set
-        if any(data_filter_set):
-            self.data_filter_set_function = match_fn(
-                self.eth_module.codec, data_filter_set
-            )
+        pass
 
     def is_valid_entry(self, entry: LogReceipt) -> bool:
-        if not self.data_filter_set:
-            return True
-        return bool(self.data_filter_set_function(entry["data"]))
+        pass
 
 
 def decode_utf8_bytes(value: bytes) -> str:
-    return value.decode("utf-8")
+    pass
 
 
 not_text = complement(is_text)
@@ -329,13 +251,7 @@ def normalize_data_values(type_string: TypeStr, data_value: Any) -> Any:
     eth-abi v1 returns utf-8 bytes for string values.
     This can be removed once eth-abi v2 is required.
     """
-    _type = parse_type_string(type_string)
-    if _type.base == "string":
-        if _type.arrlist is not None:
-            return tuple(normalize_to_text(value) for value in data_value)
-        else:
-            return normalize_to_text(data_value)
-    return data_value
+    pass
 
 
 @curry
@@ -348,27 +264,7 @@ def match_fn(
     Values provided through the match_values_and_abi parameter are
     compared to the abi decoded log data.
     """
-    abi_types, all_match_values = zip(*match_values_and_abi)
-
-    decoded_values = codec.decode(abi_types, HexBytes(data))
-    for data_value, match_values, abi_type in zip(
-        decoded_values, all_match_values, abi_types
-    ):
-        if match_values is None:
-            continue
-        normalized_data = normalize_data_values(abi_type, data_value)
-        for value in match_values:
-            if not codec.is_encodable(abi_type, value):
-                raise Web3ValueError(
-                    f"Value {value} is of the wrong abi type. "
-                    f"Expected {abi_type} typed value."
-                )
-            if value == normalized_data:
-                break
-        else:
-            return False
-
-    return True
+    pass
 
 
 class _UseExistingFilter(Exception):

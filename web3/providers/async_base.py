@@ -108,43 +108,17 @@ class AsyncBaseProvider:
 
     @property
     def _is_batching(self) -> bool:
-        return self._batching_context.get() is not None
+        pass
 
     async def request_func(
         self, async_w3: "AsyncWeb3[Any]", middleware_onion: MiddlewareOnion
     ) -> Callable[..., Coroutine[Any, Any, RPCResponse]]:
-        middleware: tuple[Middleware, ...] = middleware_onion.as_tuple_of_middleware()
-
-        cache_key = self._request_func_cache[0]
-        if cache_key != middleware:
-            self._request_func_cache = (
-                middleware,
-                await async_combine_middleware(
-                    middleware=middleware,
-                    async_w3=async_w3,
-                    provider_request_fn=self.make_request,
-                ),
-            )
-        return self._request_func_cache[-1]
+        pass
 
     async def batch_request_func(
         self, async_w3: "AsyncWeb3[Any]", middleware_onion: MiddlewareOnion
     ) -> Callable[..., Coroutine[Any, Any, list[RPCResponse] | RPCResponse]]:
-        middleware: tuple[Middleware, ...] = middleware_onion.as_tuple_of_middleware()
-
-        cache_key = self._batch_request_func_cache[0]
-        if cache_key != middleware:
-            accumulator_fn = self.make_batch_request
-            for mw in reversed(middleware):
-                initialized = mw(async_w3)
-                # type ignore bc in order to wrap the method, we have to call
-                # `async_wrap_make_batch_request` with the accumulator_fn as the
-                # argument which breaks the type hinting for this particular case.
-                accumulator_fn = await initialized.async_wrap_make_batch_request(  # type: ignore # noqa: E501
-                    accumulator_fn
-                )
-            self._batch_request_func_cache = (middleware, accumulator_fn)
-        return self._batch_request_func_cache[-1]
+        pass
 
     async def make_request(self, method: RPCEndpoint, params: Any) -> RPCResponse:
         raise NotImplementedError("Providers must implement this method")
@@ -187,69 +161,28 @@ class AsyncJSONBaseProvider(AsyncBaseProvider):
         self.request_counter = itertools.count()
 
     def form_request(self, method: RPCEndpoint, params: Any = None) -> RPCRequest:
-        request_id = next(self.request_counter)
-        rpc_dict = {
-            "id": request_id,
-            "jsonrpc": "2.0",
-            "method": method,
-            "params": params or [],
-        }
-        return cast(RPCRequest, rpc_dict)
+        pass
 
     @staticmethod
     def encode_rpc_dict(rpc_dict: RPCRequest) -> bytes:
-        encoded = FriendlyJsonSerde().json_encode(
-            cast(dict[str, Any], rpc_dict), cls=Web3JsonEncoder
-        )
-        return to_bytes(text=encoded)
+        pass
 
     def encode_rpc_request(self, method: RPCEndpoint, params: Any) -> bytes:
-        rpc_dict = self.form_request(method, params)
-        return self.encode_rpc_dict(rpc_dict)
+        pass
 
     @staticmethod
     def decode_rpc_response(raw_response: bytes) -> RPCResponse:
-        text_response = str(
-            to_text(raw_response) if not is_text(raw_response) else raw_response
-        )
-        return cast(RPCResponse, FriendlyJsonSerde().json_decode(text_response))
+        pass
 
     async def is_connected(self, show_traceback: bool = False) -> bool:
-        try:
-            response = await self.make_request(RPCEndpoint("web3_clientVersion"), [])
-        except (OSError, ProviderConnectionError) as e:
-            if show_traceback:
-                raise ProviderConnectionError(
-                    f"Problem connecting to provider with error: {type(e)}: {e}"
-                )
-            return False
-
-        if "error" in response:
-            if show_traceback:
-                raise ProviderConnectionError(
-                    f"Error received from provider: {response}"
-                )
-            return False
-
-        if response.get("jsonrpc") == "2.0":
-            return True
-        else:
-            if show_traceback:
-                raise ProviderConnectionError(f"Bad jsonrpc version: {response}")
-            return False
+        pass
 
     # -- batch requests -- #
 
     def encode_batch_rpc_request(
         self, requests: list[tuple[RPCEndpoint, Any]]
     ) -> bytes:
-        return (
-            b"["
-            + b", ".join(
-                self.encode_rpc_request(method, params) for method, params in requests
-            )
-            + b"]"
-        )
+        pass
 
     def encode_batch_request_dicts(self, request_dicts: list[RPCRequest]) -> bytes:
-        return b"[" + b",".join(self.encode_rpc_dict(d) for d in request_dicts) + b"]"
+        pass

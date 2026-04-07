@@ -159,35 +159,11 @@ if TYPE_CHECKING:
 
 
 def get_async_default_modules() -> dict[str, type[Module] | Sequence[Any]]:
-    return {
-        "eth": AsyncEth,
-        "net": AsyncNet,
-        "geth": (
-            AsyncGeth,
-            {
-                "admin": AsyncGethAdmin,
-                "txpool": AsyncGethTxPool,
-                "debug": AsyncGethDebug,
-            },
-        ),
-    }
+    pass
 
 
 def get_default_modules() -> dict[str, type[Module] | Sequence[Any]]:
-    return {
-        "eth": Eth,
-        "net": Net,
-        "geth": (
-            Geth,
-            {
-                "admin": GethAdmin,
-                "txpool": GethTxPool,
-                "debug": GethDebug,
-            },
-        ),
-        "tracing": Tracing,
-        "testing": Testing,
-    }
+    pass
 
 
 class BaseWeb3:
@@ -204,7 +180,7 @@ class BaseWeb3:
 
     @property
     def middleware_onion(self) -> MiddlewareOnion:
-        return cast(MiddlewareOnion, self.manager.middleware_onion)
+        pass
 
     # Encoding and Decoding
     @staticmethod
@@ -232,7 +208,7 @@ class BaseWeb3:
         hexstr: HexStr | None = None,
         text: str | None = None,
     ) -> HexStr:
-        return to_hex(primitive, hexstr, text)
+        pass
 
     @staticmethod
     @wraps(to_text)
@@ -241,58 +217,51 @@ class BaseWeb3:
         hexstr: HexStr | None = None,
         text: str | None = None,
     ) -> str:
-        return to_text(primitive, hexstr, text)
+        pass
 
     @staticmethod
     @wraps(to_json)
     def to_json(obj: dict[Any, Any]) -> str:
-        return to_json(obj)
+        pass
 
     # Currency Utility
     @staticmethod
     @wraps(to_wei)
     def to_wei(number: int | float | str | decimal.Decimal, unit: str) -> Wei:
-        return cast(Wei, to_wei(number, unit))
+        pass
 
     @staticmethod
     @wraps(from_wei)
     def from_wei(number: int, unit: str) -> int | decimal.Decimal:
-        return from_wei(number, unit)
+        pass
 
     # Address Utility
     @staticmethod
     @wraps(is_address)
     def is_address(value: Any) -> bool:
-        return is_address(value)
+        pass
 
     @staticmethod
     @wraps(is_checksum_address)
     def is_checksum_address(value: Any) -> bool:
-        return is_checksum_address(value)
+        pass
 
     @staticmethod
     @wraps(to_checksum_address)
     def to_checksum_address(value: AnyAddress | str | bytes) -> ChecksumAddress:
-        return to_checksum_address(value)
+        pass
 
     @property
     def api(self) -> str:
-        from web3 import __version__
-
-        return __version__
+        pass
 
     @property
     def strict_bytes_type_checking(self) -> bool:
-        return self._strict_bytes_type_checking
+        pass
 
     @strict_bytes_type_checking.setter
     def strict_bytes_type_checking(self, strict_bytes_type_check: bool) -> None:
-        self.codec = (
-            ABICodec(build_strict_registry())
-            if strict_bytes_type_check
-            else ABICodec(build_non_strict_registry())
-        )
-        self._strict_bytes_type_checking = strict_bytes_type_check
+        pass
 
     @staticmethod
     @apply_to_return_value(HexBytes)
@@ -301,22 +270,13 @@ class BaseWeb3:
         text: str | None = None,
         hexstr: HexStr | None = None,
     ) -> bytes:
-        if isinstance(primitive, (bytes, int, type(None))):
-            input_bytes = to_bytes(primitive, hexstr=hexstr, text=text)
-            return eth_utils_keccak(input_bytes)
-
-        raise Web3TypeError(
-            f"You called keccak with first arg {primitive!r} and keywords "
-            f"{{'text': {text!r}, 'hexstr': {hexstr!r}}}. You must call it with "
-            "one of these approaches: keccak(text='txt'), keccak(hexstr='0x747874'), "
-            "keccak(b'\\x74\\x78\\x74'), or keccak(0x747874)."
-        )
+        pass
 
     @classmethod
     def normalize_values(
         cls, w3: "BaseWeb3", abi_types: list[TypeStr], values: list[Any]
     ) -> list[Any]:
-        return map_abi_data([abi_ens_resolver(w3)], abi_types, values)
+        pass
 
     @combomethod
     def solidity_keccak(cls, abi_types: list[TypeStr], values: list[Any]) -> bytes:
@@ -325,61 +285,30 @@ class BaseWeb3:
         Takes list of abi_types as inputs -- `[uint24, int8[], bool]`
         and list of corresponding values  -- `[20, [-1, 5, 0], True]`
         """
-        if len(abi_types) != len(values):
-            raise Web3ValueError(
-                "Length mismatch between provided abi types and values.  Got "
-                f"{len(abi_types)} types and {len(values)} values."
-            )
-
-        if isinstance(cls, type):
-            w3 = None
-        else:
-            w3 = cls
-        normalized_values = cls.normalize_values(w3, abi_types, values)
-
-        hex_string = add_0x_prefix(
-            HexStr(
-                "".join(
-                    remove_0x_prefix(hex_encode_abi_type(abi_type, value))
-                    for abi_type, value in zip(abi_types, normalized_values)
-                )
-            )
-        )
-        return cls.keccak(hexstr=hex_string)
+        pass
 
     def attach_modules(self, modules: dict[str, type[Module] | Sequence[Any]]) -> None:
         """
         Attach modules to the `Web3` instance.
         """
-        _attach_modules(self, modules)
+        pass
 
     def is_encodable(self, _type: TypeStr, value: Any) -> bool:
-        return self.codec.is_encodable(_type, value)
+        pass
 
     # -- APIs for high-level requests -- #
 
     def batch_requests(
         self,
     ) -> "RequestBatcher[Method[Callable[..., Any]]]":
-        return self.manager._batch_requests()
+        pass
 
 
 def _validate_provider(
     w3: Union["Web3", "AsyncWeb3[Any]"],
     provider: BaseProvider | AsyncBaseProvider | None,
 ) -> None:
-    if provider is not None:
-        if isinstance(w3, AsyncWeb3) and not isinstance(provider, AsyncBaseProvider):
-            raise Web3ValidationError(
-                "Provider must be an instance of `AsyncBaseProvider` for "
-                f"`AsyncWeb3`, got {type(provider)}."
-            )
-
-        if isinstance(w3, Web3) and not isinstance(provider, BaseProvider):
-            raise Web3ValidationError(
-                "Provider must be an instance of `BaseProvider` for `Web3`, "
-                f"got {type(provider)}."
-            )
+    pass
 
 
 class Web3(BaseWeb3):
@@ -417,34 +346,27 @@ class Web3(BaseWeb3):
         self.ens = ens
 
     def is_connected(self, show_traceback: bool = False) -> bool:
-        return self.provider.is_connected(show_traceback)
+        pass
 
     @property
     def provider(self) -> BaseProvider:
-        return cast(BaseProvider, self.manager.provider)
+        pass
 
     @provider.setter
     def provider(self, provider: BaseProvider) -> None:
-        self.manager.provider = provider
+        pass
 
     @property
     def client_version(self) -> str:
-        return self.manager.request_blocking(RPC.web3_clientVersion, [])
+        pass
 
     @property
     def ens(self) -> Union[ENS, "Empty"]:
-        if self._ens is empty:
-            ns = ENS.from_web3(self)
-            ns.w3 = self
-            return ns
-
-        return self._ens
+        pass
 
     @ens.setter
     def ens(self, new_ens: Union[ENS, "Empty"]) -> None:
-        if new_ens:
-            new_ens.w3 = self  # set self object reference for ``ENS.w3``
-        self._ens = new_ens
+        pass
 
 
 # -- async -- #
@@ -487,33 +409,27 @@ class AsyncWeb3(BaseWeb3, Generic[AsyncProviderT]):
         self.ens = ens
 
     async def is_connected(self, show_traceback: bool = False) -> bool:
-        return await self.provider.is_connected(show_traceback)
+        pass
 
     @property
     def provider(self) -> AsyncProviderT:
-        return cast(AsyncProviderT, self.manager.provider)
+        pass
 
     @provider.setter
     def provider(self, provider: AsyncProviderT) -> None:
-        self.manager.provider = provider
+        pass
 
     @property
     async def client_version(self) -> str:
-        return await self.manager.coro_request(RPC.web3_clientVersion, [])
+        pass
 
     @property
     def ens(self) -> Union[AsyncENS, "Empty"]:
-        if self._ens is empty:
-            ns = AsyncENS.from_web3(self)
-            ns.w3 = self
-            return ns
-        return self._ens
+        pass
 
     @ens.setter
     def ens(self, new_ens: Union[AsyncENS, "Empty"]) -> None:
-        if new_ens:
-            new_ens.w3 = self  # set self object reference for ``AsyncENS.w3``
-        self._ens = new_ens
+        pass
 
     # -- persistent connection settings -- #
 
@@ -526,16 +442,12 @@ class AsyncWeb3(BaseWeb3, Generic[AsyncProviderT]):
         """
         Access the subscription manager for the current PersistentConnectionProvider.
         """
-        if not self._subscription_manager:
-            self._subscription_manager = SubscriptionManager(self)
-        return self._subscription_manager
+        pass
 
     @property
     @persistent_connection_provider_method()
     def socket(self) -> PersistentConnection:
-        if self._persistent_connection is None:
-            self._persistent_connection = PersistentConnection(self)
-        return self._persistent_connection
+        pass
 
     # w3 = await AsyncWeb3(PersistentConnectionProvider(...))
     @persistent_connection_provider_method(

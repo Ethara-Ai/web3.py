@@ -40,7 +40,7 @@ class PersistentConnection:
         :return: The active subscriptions on the persistent connection.
         :rtype: Dict[str, Any]
         """
-        return self._manager._request_processor.active_subscriptions
+        pass
 
     async def make_request(self, method: RPCEndpoint, params: Any) -> RPCResponse:
         """
@@ -55,7 +55,7 @@ class PersistentConnection:
         :return: The unprocessed response from the persistent connection.
         :rtype: RPCResponse
         """
-        return await self.provider.make_request(method, params)
+        pass
 
     async def send(self, method: RPCEndpoint, params: Any) -> None:
         """
@@ -66,7 +66,7 @@ class PersistentConnection:
 
         :return: None
         """
-        await self._manager.send(method, params)
+        pass
 
     async def recv(self) -> RPCResponse | FormattedEthSubscriptionResponse:
         """
@@ -77,7 +77,7 @@ class PersistentConnection:
                  connection.
         :rtype: Union[RPCResponse, FormattedEthSubscriptionResponse]
         """
-        return await self._manager.recv()
+        pass
 
     def process_subscriptions(self) -> "_AsyncPersistentMessageStream":
         """
@@ -86,4 +86,4 @@ class PersistentConnection:
         :return: The subscription message stream.
         :rtype: _AsyncPersistentMessageStream
         """
-        return self._manager._persistent_message_stream()
+        pass

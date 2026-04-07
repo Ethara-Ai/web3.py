@@ -25,19 +25,6 @@ def persistent_connection_provider_method(message: str = None) -> Callable[..., 
     """
 
     def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
-        @functools.wraps(func)
-        def inner(self: "AsyncWeb3[Any]", *args: Any, **kwargs: Any) -> Any:
-            nonlocal message
-            if message is None:
-                message = (
-                    f"``{func.__name__}`` can only be called on a "
-                    "``PersistentConnectionProvider`` instance."
-                )
-
-            if not isinstance(self.provider, PersistentConnectionProvider):
-                raise Web3ValidationError(message)
-            return func(self, *args, **kwargs)
-
-        return inner
+        pass
 
     return decorator

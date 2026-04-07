@@ -71,15 +71,7 @@ if TYPE_CHECKING:
 def implicitly_identity(
     to_wrap: Callable[[TypeStr, Any], Any],
 ) -> Callable[[TypeStr, Any], tuple[TypeStr, Any]]:
-    @functools.wraps(to_wrap)
-    def wrapper(type_str: TypeStr, data: Any) -> tuple[TypeStr, Any]:
-        modified = to_wrap(type_str, data)
-        if modified is None:
-            return type_str, data
-        else:
-            return modified
-
-    return wrapper
+    pass
 
 
 #
@@ -91,16 +83,12 @@ def implicitly_identity(
 def addresses_checksummed(
     type_str: TypeStr, data: Any
 ) -> tuple[TypeStr, ChecksumAddress]:
-    if type_str == "address":
-        return type_str, to_checksum_address(data)
-    return None
+    pass
 
 
 @implicitly_identity
 def decode_abi_strings(type_str: TypeStr, data: Any) -> tuple[TypeStr, str]:
-    if type_str == "string":
-        return type_str, codecs.decode(data, "utf8", "backslashreplace")
-    return None
+    pass
 
 
 #
@@ -116,21 +104,7 @@ def parse_basic_type_str(
     that type string does not represent a basic type (i.e. non-tuple type) or is
     not parsable, the normalizer does nothing.
     """
-
-    @functools.wraps(old_normalizer)
-    def new_normalizer(type_str: TypeStr, data: Any) -> tuple[TypeStr, Any]:
-        try:
-            abi_type = parse(type_str)
-        except ParseError:
-            # If type string is not parsable, do nothing
-            return type_str, data
-
-        if not isinstance(abi_type, BasicType):
-            return type_str, data
-
-        return old_normalizer(abi_type, type_str, data)
-
-    return new_normalizer
+    pass
 
 
 @implicitly_identity
@@ -138,22 +112,7 @@ def parse_basic_type_str(
 def abi_bytes_to_hex(
     abi_type: BasicType, type_str: TypeStr, data: Any
 ) -> tuple[TypeStr, HexStr] | None:
-    if abi_type.base != "bytes" or abi_type.is_array:
-        return None
-
-    bytes_data = hexstr_if_str(to_bytes, data)
-    if abi_type.sub is None:
-        return type_str, to_hex(bytes_data)
-
-    num_bytes = abi_type.sub
-    if len(bytes_data) > num_bytes:
-        raise Web3ValueError(
-            f"This value was expected to be at most {num_bytes} bytes, "
-            f"but instead was {len(bytes_data)}: {data!r}"
-        )
-
-    padded = bytes_data.ljust(num_bytes, b"\0")
-    return type_str, to_hex(padded)
+    pass
 
 
 @implicitly_identity
@@ -161,24 +120,17 @@ def abi_bytes_to_hex(
 def abi_int_to_hex(
     abi_type: BasicType, type_str: TypeStr, data: Any
 ) -> tuple[TypeStr, HexStr] | None:
-    if abi_type.base == "uint" and not abi_type.is_array:
-        # double check?
-        return type_str, hexstr_if_str(to_hex, data)
-    return None
+    pass
 
 
 @implicitly_identity
 def abi_string_to_hex(type_str: TypeStr, data: Any) -> tuple[TypeStr, str] | None:
-    if type_str == "string":
-        return type_str, text_if_str(to_hex, data)
-    return None
+    pass
 
 
 @implicitly_identity
 def abi_string_to_text(type_str: TypeStr, data: Any) -> tuple[TypeStr, str] | None:
-    if type_str == "string":
-        return type_str, text_if_str(to_text, data)
-    return None
+    pass
 
 
 @implicitly_identity
@@ -186,20 +138,14 @@ def abi_string_to_text(type_str: TypeStr, data: Any) -> tuple[TypeStr, str] | No
 def abi_bytes_to_bytes(
     abi_type: BasicType, type_str: TypeStr, data: Any
 ) -> tuple[TypeStr, HexStr] | None:
-    if abi_type.base == "bytes" and not abi_type.is_array:
-        return type_str, hexstr_if_str(to_bytes, data)
-    return None
+    pass
 
 
 @implicitly_identity
 def abi_address_to_hex(
     type_str: TypeStr, data: Any
 ) -> tuple[TypeStr, ChecksumAddress] | None:
-    if type_str == "address":
-        validate_address(data)
-        if is_binary_address(data):
-            return type_str, to_checksum_address(data)
-    return None
+    pass
 
 
 @curry
@@ -208,30 +154,7 @@ def abi_ens_resolver(
     type_str: TypeStr,
     val: Any,
 ) -> tuple[TypeStr, Any]:
-    if type_str == "address" and is_ens_name(val):
-        if w3 is None:
-            raise InvalidAddress(
-                f"Could not look up name {val!r} because no web3"
-                " connection available"
-            )
-
-        _ens = cast(ENS, w3.ens)
-        if _ens is None:
-            raise InvalidAddress(
-                f"Could not look up name {val!r} because ENS is set to None"
-            )
-        else:
-            try:
-                return type_str, validate_name_has_address(_ens, val)
-            except NameNotFound as e:
-                # TODO: This try/except is to keep backwards compatibility when we
-                #  removed the mainnet requirement. Remove this in web3.py v8 and allow
-                #  NameNotFound to raise.
-                if not isinstance(_ens, StaticENS):
-                    raise InvalidAddress(f"{e}")
-                raise e
-    else:
-        return type_str, val
+    pass
 
 
 BASE_RETURN_NORMALIZERS = [
@@ -245,35 +168,23 @@ BASE_RETURN_NORMALIZERS = [
 
 
 def normalize_abi(abi: ABI | str) -> ABI:
-    if isinstance(abi, str):
-        abi = json.loads(abi)
-    validate_abi(cast(ABI, abi))
-    return cast(ABI, abi)
+    pass
 
 
 def normalize_address(
     ens: ENS, address: ChecksumAddress | None
 ) -> ChecksumAddress | None:
-    if address:
-        if is_ens_name(address):
-            validate_name_has_address(ens, address)
-        else:
-            validate_address(address)
-    return address
+    pass
 
 
 def normalize_address_no_ens(
     address: ChecksumAddress | None,
 ) -> ChecksumAddress | None:
-    if address:
-        validate_address(address)
-    return address
+    pass
 
 
 def normalize_bytecode(bytecode: bytes | None) -> HexBytes | None:
-    if bytecode is not None:
-        return HexBytes(bytecode)
-    return bytecode
+    pass
 
 
 # --- async -- #
@@ -284,21 +195,4 @@ async def async_abi_ens_resolver(
     type_str: TypeStr,
     val: Any,
 ) -> tuple[TypeStr, Any]:
-    if type_str == "address" and is_ens_name(val):
-        if async_w3 is None:
-            raise InvalidAddress(
-                f"Could not look up name {val!r} because no web3"
-                " connection available"
-            )
-
-        _async_ens = cast(AsyncENS, async_w3.ens)
-        if _async_ens is None:
-            raise InvalidAddress(
-                f"Could not look up name {val!r} because ENS is set to None"
-            )
-        else:
-            address = await async_validate_name_has_address(_async_ens, val)
-            return type_str, address
-
-    else:
-        return type_str, val
+    pass

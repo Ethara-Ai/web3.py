@@ -165,33 +165,7 @@ class AsyncContractEvent(BaseContractEvent):
           same time as ``from_block`` or ``to_block``
         :yield: Tuple of :class:`AttributeDict` instances
         """
-        # validate ``argument_filters`` if present
-        if argument_filters is not None:
-            event_arg_names = get_abi_input_names(self.abi)
-            if not all(arg in event_arg_names for arg in argument_filters.keys()):
-                raise Web3ValidationError(
-                    "When filtering by argument names, all argument names must be "
-                    "present in the contract's event ABI."
-                )
-
-        _filter_params = self._get_event_filter_params(
-            self.abi, argument_filters, from_block, to_block, block_hash
-        )
-        # call JSON-RPC API
-        logs = await self.w3.eth.get_logs(_filter_params)
-
-        # convert raw binary data to Python proxy objects as described by ABI:
-        all_event_logs = tuple(
-            get_event_data(self.w3.codec, self.abi, entry) for entry in logs
-        )
-        filtered_logs = self._process_get_logs_argument_filters(
-            self.abi,
-            all_event_logs,
-            argument_filters,
-        )
-        sorted_logs = sorted(filtered_logs, key=lambda e: e["logIndex"])
-        sorted_logs = sorted(sorted_logs, key=lambda e: e["blockNumber"])
-        return cast(Awaitable[Iterable[EventData]], sorted_logs)
+        pass
 
     @combomethod
     async def create_filter(
@@ -206,30 +180,11 @@ class AsyncContractEvent(BaseContractEvent):
         """
         Create filter object that tracks logs emitted by this contract event.
         """
-        filter_builder = AsyncEventFilterBuilder(self.abi, self.w3.codec)
-        self._set_up_filter_builder(
-            argument_filters,
-            from_block,
-            to_block,
-            address,
-            topics,
-            filter_builder,
-        )
-        log_filter = await filter_builder.deploy(self.w3)
-        log_filter.log_entry_formatter = get_event_data(self.w3.codec, self.abi)
-        log_filter.builder = filter_builder
-
-        return log_filter
+        pass
 
     @combomethod
     def build_filter(self) -> AsyncEventFilterBuilder:
-        builder = AsyncEventFilterBuilder(
-            self.abi,
-            self.w3.codec,
-            formatter=get_event_data(self.w3.codec, self.abi),
-        )
-        builder.address = self.address
-        return builder
+        pass
 
 
 class AsyncContractEvents(BaseContractEvents[AsyncContractEvent]):
@@ -277,41 +232,10 @@ class AsyncContractFunction(BaseContractFunction):
         :return: ``Caller`` object that has contract public functions
             and variables exposed as Python methods
         """
-        call_transaction = self._get_call_txparams(transaction)
-
-        block_id = await async_parse_block_identifier(self.w3, block_identifier)
-
-        abi_element_identifier = abi_to_signature(self.abi)
-
-        return await async_call_contract_function(
-            self.w3,
-            self.address,
-            self._return_data_normalizers,
-            abi_element_identifier,
-            call_transaction,
-            block_id,
-            self.contract_abi,
-            self.abi,
-            state_override,
-            ccip_read_enabled,
-            self.decode_tuples,
-            *self.args or (),
-            **self.kwargs or {},
-        )
+        pass
 
     async def transact(self, transaction: TxParams | None = None) -> HexBytes:
-        setup_transaction = self._transact(transaction)
-        abi_element_identifier = abi_to_signature(self.abi)
-        return await async_transact_with_contract_function(
-            self.address,
-            self.w3,
-            abi_element_identifier,
-            setup_transaction,
-            self.contract_abi,
-            self.abi,
-            *self.args or (),
-            **self.kwargs or {},
-        )
+        pass
 
     async def estimate_gas(
         self,
@@ -335,18 +259,7 @@ class AsyncContractFunction(BaseContractFunction):
         )
 
     async def build_transaction(self, transaction: TxParams | None = None) -> TxParams:
-        built_transaction = self._build_transaction(transaction)
-        abi_element_identifier = abi_to_signature(self.abi)
-        return await async_build_transaction_for_function(
-            self.address,
-            self.w3,
-            abi_element_identifier,
-            built_transaction,
-            self.contract_abi,
-            self.abi,
-            *self.args or (),
-            **self.kwargs or {},
-        )
+        pass
 
     @staticmethod
     def get_fallback_function(
@@ -354,15 +267,7 @@ class AsyncContractFunction(BaseContractFunction):
         async_w3: "AsyncWeb3[Any]",
         address: ChecksumAddress | None = None,
     ) -> "AsyncContractFunction":
-        if abi and fallback_func_abi_exists(abi):
-            return AsyncContractFunction.factory(
-                "fallback",
-                w3=async_w3,
-                contract_abi=abi,
-                address=address,
-                abi_element_identifier=FallbackFn,
-            )()
-        return cast(AsyncContractFunction, NonExistentFallbackFunction())
+        pass
 
     @staticmethod
     def get_receive_function(
@@ -370,15 +275,7 @@ class AsyncContractFunction(BaseContractFunction):
         async_w3: "AsyncWeb3[Any]",
         address: ChecksumAddress | None = None,
     ) -> "AsyncContractFunction":
-        if abi and receive_func_abi_exists(abi):
-            return AsyncContractFunction.factory(
-                "receive",
-                w3=async_w3,
-                contract_abi=abi,
-                address=address,
-                abi_element_identifier=ReceiveFn,
-            )()
-        return cast(AsyncContractFunction, NonExistentReceiveFunction())
+        pass
 
 
 class AsyncContractFunctions(BaseContractFunctions[AsyncContractFunction]):
@@ -443,56 +340,7 @@ class AsyncContract(BaseContract):
     def factory(
         cls, w3: "AsyncWeb3[Any]", class_name: str | None = None, **kwargs: Any
     ) -> type[Self]:
-        kwargs["w3"] = w3
-
-        normalizers = {
-            "abi": normalize_abi,
-            "address": normalize_address_no_ens,
-            "bytecode": normalize_bytecode,
-            "bytecode_runtime": normalize_bytecode,
-        }
-
-        contract = cast(
-            type[Self],
-            PropertyCheckingFactory(
-                class_name or cls.__name__,
-                (cls,),
-                kwargs,
-                normalizers=normalizers,
-            ),
-        )
-
-        if contract.abi:
-            for abi in contract.abi:
-                abi_name = abi.get("name")
-                if abi_name in ["abi", "address"]:
-                    raise Web3AttributeError(
-                        f"Contract contains a reserved word `{abi_name}` "
-                        f"and could not be instantiated."
-                    )
-
-        contract.functions = AsyncContractFunctions(
-            contract.abi, contract.w3, decode_tuples=contract.decode_tuples
-        )
-        contract.caller = AsyncContractCaller(
-            contract.abi,
-            contract.w3,
-            contract.address,
-            decode_tuples=contract.decode_tuples,
-            contract_functions=contract.functions,
-        )
-        contract.events = AsyncContractEvents(contract.abi, contract.w3)
-        contract.fallback = AsyncContract.get_fallback_function(
-            contract.abi,
-            contract.w3,
-            AsyncContractFunction,
-        )
-        contract.receive = AsyncContract.get_receive_function(
-            contract.abi,
-            contract.w3,
-            AsyncContractFunction,
-        )
-        return contract
+        pass
 
     @classmethod
     def constructor(cls, *args: Any, **kwargs: Any) -> "AsyncContractConstructor":
@@ -501,13 +349,7 @@ class AsyncContract(BaseContract):
         :param kwargs: The contract constructor arguments as keyword arguments
         :return: a contract constructor object
         """
-        if cls.bytecode is None:
-            raise Web3ValueError(
-                "Cannot call constructor on a contract that does not have "
-                "'bytecode' associated with it"
-            )
-
-        return AsyncContractConstructor(cls.w3, cls.abi, cls.bytecode, *args, **kwargs)
+        pass
 
     @combomethod
     def find_functions_by_identifier(
@@ -517,18 +359,13 @@ class AsyncContract(BaseContract):
         address: ChecksumAddress,
         callable_check: Callable[..., Any],
     ) -> list["AsyncContractFunction"]:
-        return cast(
-            list[AsyncContractFunction],
-            find_functions_by_identifier(
-                contract_abi, w3, address, callable_check, AsyncContractFunction
-            ),
-        )
+        pass
 
     @combomethod
     def get_function_by_identifier(
         cls, fns: Sequence["AsyncContractFunction"], identifier: str
     ) -> "AsyncContractFunction":
-        return get_function_by_identifier(fns, identifier)
+        pass
 
     @combomethod
     def find_events_by_identifier(
@@ -538,15 +375,13 @@ class AsyncContract(BaseContract):
         address: ChecksumAddress,
         callable_check: Callable[..., Any],
     ) -> list["AsyncContractEvent"]:
-        return find_events_by_identifier(
-            contract_abi, w3, address, callable_check, AsyncContractEvent
-        )
+        pass
 
     @combomethod
     def get_event_by_identifier(
         cls, events: Sequence["AsyncContractEvent"], identifier: str
     ) -> "AsyncContractEvent":
-        return get_event_by_identifier(events, identifier)
+        pass
 
 
 class AsyncContractCaller(BaseContractCaller):
@@ -611,15 +446,14 @@ class AsyncContractConstructor(BaseContractConstructor):
 
     @combomethod
     async def transact(self, transaction: TxParams | None = None) -> HexBytes:
-        return await self.w3.eth.send_transaction(self._get_transaction(transaction))
+        pass
 
     @combomethod
     async def build_transaction(self, transaction: TxParams | None = None) -> TxParams:
         """
         Build the transaction dictionary without sending
         """
-        built_transaction = self._build_transaction(transaction)
-        return await async_fill_transaction_defaults(self.w3, built_transaction)
+        pass
 
     @combomethod
     async def estimate_gas(

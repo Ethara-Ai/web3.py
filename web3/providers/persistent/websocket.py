@@ -50,7 +50,7 @@ DEFAULT_WEBSOCKET_KWARGS = {
 
 
 def get_default_endpoint() -> URI:
-    return URI(os.environ.get("WEB3_WS_PROVIDER_URI", "ws://127.0.0.1:8546"))
+    pass
 
 
 class WebSocketProvider(PersistentConnectionProvider):
@@ -99,54 +99,25 @@ class WebSocketProvider(PersistentConnectionProvider):
         return f"WebSocket connection: {self.endpoint_uri}"
 
     async def is_connected(self, show_traceback: bool = False) -> bool:
-        if not self._ws:
-            return False
-
-        try:
-            await self._ws.pong()
-            return True
-
-        except WebSocketException as e:
-            if show_traceback:
-                raise ProviderConnectionError(
-                    f"Error connecting to endpoint: '{self.endpoint_uri}'"
-                ) from e
-            return False
+        pass
 
     async def socket_send(self, request_data: bytes) -> None:
-        if self._ws is None:
-            raise ProviderConnectionError(
-                "Connection to websocket has not been initiated for the provider."
-            )
-
-        payload: bytes | str = request_data
-        if self.use_text_frames:
-            payload = request_data.decode("utf-8")
-
-        await asyncio.wait_for(self._ws.send(payload), timeout=self.request_timeout)
+        pass
 
     async def socket_recv(self) -> RPCResponse:
-        raw_response = await self._ws.recv()
-        return json.loads(raw_response)
+        pass
 
     # -- private methods -- #
 
     async def _provider_specific_connect(self) -> None:
-        self._ws = await connect(self.endpoint_uri, **self.websocket_kwargs)
+        pass
 
     def is_open(self) -> bool:
-        return self._ws.state == State.OPEN
+        pass
 
     async def _provider_specific_disconnect(self) -> None:
         # this should remain idempotent
-        if self._ws is not None and self.is_open():
-            await self._ws.close()
-            self._ws = None
+        pass
 
     async def _provider_specific_socket_reader(self) -> RPCResponse:
-        try:
-            return await self.socket_recv()
-        except ConnectionClosedOK:
-            raise PersistentConnectionClosedOK(
-                user_message="WebSocket connection received `ConnectionClosedOK`."
-            )
+        pass

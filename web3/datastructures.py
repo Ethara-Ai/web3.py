@@ -65,12 +65,7 @@ class ReadableAttributeDict(Mapping[TKey, TValue]):
         Custom pretty output for the IPython console
         https://ipython.readthedocs.io/en/stable/api/generated/IPython.lib.pretty.html#extending  # noqa: E501
         """
-        builder.text(self.__class__.__name__ + "(")
-        if cycle:
-            builder.text("<cycle>")
-        else:
-            builder.pretty(self.__dict__)
-        builder.text(")")
+        pass
 
     @classmethod
     def recursive(cls, value: TValue) -> Any:
@@ -133,21 +128,7 @@ def tupleize_lists_nested(d: Mapping[TKey, TValue]) -> AttributeDict[TKey, TValu
     This method converts lists to tuples, rendering them hashable.
     Other unhashable types found will raise a TypeError
     """
-
-    def _to_tuple(value: list[Any] | tuple[Any, ...]) -> Any:
-        return tuple(_to_tuple(i) if isinstance(i, (list, tuple)) else i for i in value)
-
-    ret = dict()
-    for k, v in d.items():
-        if isinstance(v, (list, tuple)):
-            ret[k] = _to_tuple(v)
-        elif isinstance(v, Mapping):
-            ret[k] = tupleize_lists_nested(v)
-        elif not isinstance(v, Hashable):
-            raise Web3TypeError(f"Found unhashable type '{type(v).__name__}': {v}")
-        else:
-            ret[k] = v
-    return AttributeDict(ret)
+    pass
 
 
 class NamedElementOnion(Mapping[TKey, TValue]):
@@ -170,20 +151,7 @@ class NamedElementOnion(Mapping[TKey, TValue]):
                 self.add(*element)
 
     def add(self, element: TValue, name: TKey | None = None) -> None:
-        if name is None:
-            name = cast(TKey, element)
-
-        name = self._build_name(name)
-
-        if name in self._queue:
-            if name is element:
-                raise Web3ValueError("You can't add the same un-named instance twice")
-            else:
-                raise Web3ValueError(
-                    "You can't add the same name again, use replace instead"
-                )
-
-        self._queue[name] = element
+        pass
 
     def inject(
         self, element: TValue, name: TKey | None = None, layer: int | None = None
@@ -221,46 +189,17 @@ class NamedElementOnion(Mapping[TKey, TValue]):
             )
 
     def clear(self) -> None:
-        self._queue.clear()
+        pass
 
     def replace(self, old: TKey, new: TKey) -> TValue:
-        old_name = self._build_name(old)
-
-        if old_name not in self._queue:
-            raise Web3ValueError(
-                "You can't replace unless one already exists, use add instead"
-            )
-
-        to_be_replaced = self._queue[old_name]
-        if to_be_replaced is old:
-            # re-insert with new name in old slot
-            self._replace_with_new_name(old, new)
-        else:
-            self._queue[old_name] = new
-        return to_be_replaced
+        pass
 
     @staticmethod
     def _build_name(value: TKey) -> TKey:
-        try:
-            value.__hash__()
-            return value
-        except TypeError:
-            # unhashable, unnamed elements
-            if not callable(value):
-                raise Web3TypeError(
-                    f"Expected a callable or hashable type, got {type(value)}"
-                )
-            # This will either be ``Web3Middleware`` class or the ``build`` method of a
-            # ``Web3MiddlewareBuilder``. Instantiate with empty ``Web3`` and use a
-            # unique identifier with the ``__hash__()`` as the name.
-            v = value(None)
-            return cast(TKey, f"{v.__class__}<{v.__hash__()}>")
+        pass
 
     def remove(self, old: TKey) -> None:
-        old_name = self._build_name(old)
-        if old_name not in self._queue:
-            raise Web3ValueError("You can only remove something that has been added")
-        del self._queue[old_name]
+        pass
 
     @property
     def middleware(self) -> Sequence[Any]:
@@ -268,22 +207,10 @@ class NamedElementOnion(Mapping[TKey, TValue]):
         Returns middleware in the appropriate order to be imported into a new Web3
         instance (reversed _queue order) as a list of (middleware, name) tuples.
         """
-        return [(val, key) for key, val in reversed(self._queue.items())]
+        pass
 
     def _replace_with_new_name(self, old: TKey, new: TKey) -> None:
-        old_name = self._build_name(old)
-        new_name = self._build_name(new)
-
-        self._queue[new_name] = new
-        found_old = False
-        for key in list(self._queue.keys()):
-            if not found_old:
-                if key == old_name:
-                    found_old = True
-                continue
-            elif key != new_name:
-                self._queue.move_to_end(key)
-        del self._queue[old_name]
+        pass
 
     def __add__(self, other: Any) -> "NamedElementOnion[TKey, TValue]":
         if not isinstance(other, NamedElementOnion):
@@ -313,11 +240,7 @@ class NamedElementOnion(Mapping[TKey, TValue]):
     # --- iter and tupleize methods --- #
 
     def _reversed_middleware(self) -> Iterator[TValue]:
-        elements = self._queue.values()
-        if not isinstance(elements, Sequence):
-            # type ignored b/c elements is set as _OrderedDictValuesView[Any] on 210
-            elements = list(elements)  # type: ignore
-        return reversed(elements)
+        pass
 
     def as_tuple_of_middleware(self) -> tuple[TValue, ...]:
         """
@@ -325,7 +248,7 @@ class NamedElementOnion(Mapping[TKey, TValue]):
         actually a `Iterator[TValue]` type, for the `__iter__()` method. This is in
         order to satisfy the `Mapping` interface.
         """
-        return tuple(self._reversed_middleware())
+        pass
 
     def __iter__(self) -> Iterator[TKey]:
         # ``__iter__()`` for a ``Mapping``  returns ``Iterator[TKey]`` but this
@@ -335,4 +258,4 @@ class NamedElementOnion(Mapping[TKey, TValue]):
         return iter(self._reversed_middleware())  # type: ignore
 
     def values(self) -> ValuesView[TValue]:
-        return ValuesView(self._queue)
+        pass

@@ -36,9 +36,7 @@ SKIP_STALECHECK_FOR_METHODS = ("eth_getBlockByNumber",)
 
 
 def _is_fresh(block: BlockData, allowable_delay: int) -> bool:
-    if block and (time.time() - block["timestamp"] <= allowable_delay):
-        return True
-    return False
+    pass
 
 
 class StalecheckMiddlewareBuilder(Web3MiddlewareBuilder):
@@ -64,29 +62,9 @@ class StalecheckMiddlewareBuilder(Web3MiddlewareBuilder):
         return middleware
 
     def request_processor(self, method: "RPCEndpoint", params: Any) -> Any:
-        if method not in self.skip_stalecheck_for_methods:
-            if not _is_fresh(self.cache["latest"], self.allowable_delay):
-                w3 = cast("Web3", self._w3)
-                latest = w3.eth.get_block("latest")
-
-                if _is_fresh(latest, self.allowable_delay):
-                    self.cache["latest"] = latest
-                else:
-                    raise StaleBlockchain(latest, self.allowable_delay)
-
-        return method, params
+        pass
 
     # -- async -- #
 
     async def async_request_processor(self, method: "RPCEndpoint", params: Any) -> Any:
-        if method not in self.skip_stalecheck_for_methods:
-            if not _is_fresh(self.cache["latest"], self.allowable_delay):
-                w3 = cast("AsyncWeb3[Any]", self._w3)
-                latest = await w3.eth.get_block("latest")
-
-                if _is_fresh(latest, self.allowable_delay):
-                    self.cache["latest"] = latest
-                else:
-                    raise StaleBlockchain(latest, self.allowable_delay)
-
-        return method, params
+        pass

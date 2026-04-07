@@ -33,11 +33,11 @@ class Net(Module):
 
     @property
     def listening(self) -> bool:
-        return self._listening()
+        pass
 
     @property
     def peer_count(self) -> int:
-        return self._peer_count()
+        pass
 
     @property
     def version(self) -> str:
@@ -64,11 +64,11 @@ class AsyncNet(Module):
 
     @property
     async def listening(self) -> bool:
-        return await self._listening()
+        pass
 
     @property
     async def peer_count(self) -> int:
-        return await self._peer_count()
+        pass
 
     @property
     async def version(self) -> str:

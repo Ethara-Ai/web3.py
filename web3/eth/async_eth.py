@@ -128,7 +128,7 @@ class AsyncEth(BaseEth):
 
     @property
     async def accounts(self) -> tuple[ChecksumAddress]:
-        return await self._accounts()
+        pass
 
     # eth_blobBaseFee
 
@@ -139,7 +139,7 @@ class AsyncEth(BaseEth):
 
     @property
     async def blob_base_fee(self) -> Wei:
-        return await self._eth_blobBaseFee()
+        pass
 
     # eth_blockNumber
 
@@ -150,7 +150,7 @@ class AsyncEth(BaseEth):
 
     @property
     async def block_number(self) -> BlockNumber:
-        return await self.get_block_number()
+        pass
 
     # eth_chainId
 
@@ -161,7 +161,7 @@ class AsyncEth(BaseEth):
 
     @property
     async def chain_id(self) -> int:
-        return await self._chain_id()
+        pass
 
     # eth_gasPrice
 
@@ -172,7 +172,7 @@ class AsyncEth(BaseEth):
 
     @property
     async def gas_price(self) -> Wei:
-        return await self._gas_price()
+        pass
 
     # eth_maxPriorityFeePerGas
 
@@ -188,15 +188,7 @@ class AsyncEth(BaseEth):
         of the spec and is only supported by some clients, fall back to
         an eth_feeHistory calculation with min and max caps.
         """
-        try:
-            return await self._max_priority_fee()
-        except Web3RPCError:
-            warnings.warn(
-                "There was an issue with the method eth_maxPriorityFeePerGas. "
-                "Calculating using eth_feeHistory.",
-                stacklevel=2,
-            )
-            return await async_fee_history_priority_fee(self)
+        pass
 
     # eth_syncing
 
@@ -207,7 +199,7 @@ class AsyncEth(BaseEth):
 
     @property
     async def syncing(self) -> SyncStatus | bool:
-        return await self._syncing()
+        pass
 
     # eth_feeHistory
 
@@ -224,8 +216,7 @@ class AsyncEth(BaseEth):
         newest_block: BlockParams | BlockNumber,
         reward_percentiles: list[float] | None = None,
     ) -> FeeHistory:
-        reward_percentiles = reward_percentiles or []
-        return await self._fee_history(block_count, newest_block, reward_percentiles)
+        pass
 
     # eth_call
 
@@ -247,19 +238,7 @@ class AsyncEth(BaseEth):
         state_override: StateOverride | None = None,
         ccip_read_enabled: bool | None = None,
     ) -> HexBytes:
-        ccip_read_enabled_on_provider = self.w3.provider.global_ccip_read_enabled
-        if (
-            # default conditions:
-            ccip_read_enabled_on_provider
-            and ccip_read_enabled is not False
-            # explicit call flag overrides provider flag,
-            # enabling ccip read for specific calls:
-            or not ccip_read_enabled_on_provider
-            and ccip_read_enabled is True
-        ):
-            return await self._durin_call(transaction, block_identifier, state_override)
-
-        return await self._call(transaction, block_identifier, state_override)
+        pass
 
     async def _durin_call(
         self,
@@ -267,26 +246,7 @@ class AsyncEth(BaseEth):
         block_identifier: BlockIdentifier | None = None,
         state_override: StateOverride | None = None,
     ) -> HexBytes:
-        max_redirects = self.w3.provider.ccip_read_max_redirects
-
-        if not max_redirects or max_redirects < 4:
-            raise Web3ValueError(
-                "ccip_read_max_redirects property on provider must be at least 4."
-            )
-
-        for _ in range(max_redirects):
-            try:
-                return await self._call(transaction, block_identifier, state_override)
-            except OffchainLookup as offchain_lookup:
-                durin_calldata = await async_handle_offchain_lookup(
-                    offchain_lookup.payload,
-                    transaction,
-                    allow_http=self.w3.provider.ccip_read_allow_http,
-                    url_validator=self.w3.provider.ccip_read_url_validator,
-                )
-                transaction["data"] = durin_calldata
-
-        raise TooManyRequests("Too many CCIP read redirects")
+        pass
 
     # eth_simulateV1
 
@@ -302,7 +262,7 @@ class AsyncEth(BaseEth):
         payload: SimulateV1Payload,
         block_identifier: BlockIdentifier,
     ) -> Sequence[SimulateV1Result]:
-        return await self._simulateV1(payload, block_identifier)
+        pass
 
     # eth_createAccessList
 
@@ -318,7 +278,7 @@ class AsyncEth(BaseEth):
         transaction: TxParams,
         block_identifier: BlockIdentifier | None = None,
     ) -> CreateAccessListResponse:
-        return await self._create_access_list(transaction, block_identifier)
+        pass
 
     # eth_estimateGas
 
@@ -344,7 +304,7 @@ class AsyncEth(BaseEth):
     )
 
     async def get_transaction(self, transaction_hash: _Hash32) -> TxData:
-        return await self._get_transaction(transaction_hash)
+        pass
 
     # eth_getRawTransactionByHash
 
@@ -353,7 +313,7 @@ class AsyncEth(BaseEth):
     )
 
     async def get_raw_transaction(self, transaction_hash: _Hash32) -> HexBytes:
-        return await self._get_raw_transaction(transaction_hash)
+        pass
 
     # eth_getTransactionByBlockNumberAndIndex
     # eth_getTransactionByBlockHashAndIndex
@@ -372,7 +332,7 @@ class AsyncEth(BaseEth):
     async def get_transaction_by_block(
         self, block_identifier: BlockIdentifier, index: int
     ) -> TxData:
-        return await self._get_transaction_by_block(block_identifier, index)
+        pass
 
     # eth_getRawTransactionByBlockHashAndIndex
     # eth_getRawTransactionByBlockNumberAndIndex
@@ -391,7 +351,7 @@ class AsyncEth(BaseEth):
     async def get_raw_transaction_by_block(
         self, block_identifier: BlockIdentifier, index: int
     ) -> HexBytes:
-        return await self._get_raw_transaction_by_block(block_identifier, index)
+        pass
 
     # eth_getBlockTransactionCountByHash
     # eth_getBlockTransactionCountByNumber
@@ -414,7 +374,7 @@ class AsyncEth(BaseEth):
     )
 
     async def send_transaction(self, transaction: TxParams) -> HexBytes:
-        return await self._send_transaction(transaction)
+        pass
 
     # eth_sendRawTransaction
 
@@ -426,7 +386,7 @@ class AsyncEth(BaseEth):
     )
 
     async def send_raw_transaction(self, transaction: HexStr | bytes) -> HexBytes:
-        return await self._send_raw_transaction(transaction)
+        pass
 
     # eth_getBlockByHash
     # eth_getBlockByNumber
@@ -461,7 +421,7 @@ class AsyncEth(BaseEth):
     async def get_block_receipts(
         self, block_identifier: BlockIdentifier
     ) -> BlockReceipts:
-        return await self._get_block_receipts(block_identifier)
+        pass
 
     # eth_getBalance
 
@@ -480,7 +440,7 @@ class AsyncEth(BaseEth):
         account: Address | ChecksumAddress | ENS,
         block_identifier: BlockIdentifier | None = None,
     ) -> Wei:
-        return await self._get_balance(account, block_identifier)
+        pass
 
     # eth_getCode
 
@@ -496,7 +456,7 @@ class AsyncEth(BaseEth):
         account: Address | ChecksumAddress | ENS,
         block_identifier: BlockIdentifier | None = None,
     ) -> HexBytes:
-        return await self._get_code(account, block_identifier)
+        pass
 
     # eth_getLogs
 
@@ -508,7 +468,7 @@ class AsyncEth(BaseEth):
         self,
         filter_params: FilterParams,
     ) -> list[LogReceipt]:
-        return await self._get_logs(filter_params)
+        pass
 
     # eth_getTransactionCount
 
@@ -527,7 +487,7 @@ class AsyncEth(BaseEth):
         account: Address | ChecksumAddress | ENS,
         block_identifier: BlockIdentifier | None = None,
     ) -> Nonce:
-        return await self._get_transaction_count(account, block_identifier)
+        pass
 
     # eth_getTransactionReceipt
 
@@ -536,7 +496,7 @@ class AsyncEth(BaseEth):
     )
 
     async def get_transaction_receipt(self, transaction_hash: _Hash32) -> TxReceipt:
-        return await self._transaction_receipt(transaction_hash)
+        pass
 
     async def wait_for_transaction_receipt(
         self,
@@ -544,29 +504,7 @@ class AsyncEth(BaseEth):
         timeout: float | None = 120,
         poll_latency: float = 0.1,
     ) -> TxReceipt:
-        async def _wait_for_tx_receipt_with_timeout(
-            _tx_hash: _Hash32, _poll_latency: float
-        ) -> TxReceipt:
-            while True:
-                try:
-                    tx_receipt = await self._transaction_receipt(_tx_hash)
-                except (TransactionNotFound, TransactionIndexingInProgress):
-                    tx_receipt = None
-                if tx_receipt is not None:
-                    break
-                await asyncio.sleep(poll_latency)
-            return tx_receipt
-
-        try:
-            return await asyncio.wait_for(
-                _wait_for_tx_receipt_with_timeout(transaction_hash, poll_latency),
-                timeout=timeout,
-            )
-        except asyncio.TimeoutError:
-            raise TimeExhausted(
-                f"Transaction {HexBytes(transaction_hash) !r} is not in the chain "
-                f"after {timeout} seconds"
-            )
+        pass
 
     # eth_getStorageAt
 
@@ -586,34 +524,17 @@ class AsyncEth(BaseEth):
         position: int,
         block_identifier: BlockIdentifier | None = None,
     ) -> HexBytes:
-        return await self._get_storage_at(account, position, block_identifier)
+        pass
 
     async def replace_transaction(
         self, transaction_hash: _Hash32, new_transaction: TxParams
     ) -> HexBytes:
-        current_transaction = await async_get_required_transaction(
-            self.w3, transaction_hash
-        )
-        return await async_replace_transaction(
-            self.w3, current_transaction, new_transaction
-        )
+        pass
 
     async def modify_transaction(
         self, transaction_hash: _Hash32, **transaction_params: Unpack[TxParams]
     ) -> HexBytes:
-        assert_valid_transaction_params(cast(TxParams, transaction_params))
-
-        current_transaction = await async_get_required_transaction(
-            self.w3, transaction_hash
-        )
-        current_transaction_params = extract_valid_transaction_params(
-            current_transaction
-        )
-        new_transaction = merge(current_transaction_params, transaction_params)
-
-        return await async_replace_transaction(
-            self.w3, current_transaction, new_transaction
-        )
+        pass
 
     # eth_sign
 
@@ -628,7 +549,7 @@ class AsyncEth(BaseEth):
         hexstr: HexStr = None,
         text: str = None,
     ) -> HexStr:
-        return await self._sign(account, data, hexstr, text)
+        pass
 
     # eth_signTransaction
 
@@ -638,7 +559,7 @@ class AsyncEth(BaseEth):
     )
 
     async def sign_transaction(self, transaction: TxParams) -> SignedTx:
-        return await self._sign_transaction(transaction)
+        pass
 
     # eth_signTypedData
 
@@ -655,7 +576,7 @@ class AsyncEth(BaseEth):
     async def sign_typed_data(
         self, account: Address | ChecksumAddress | ENS, data: dict[str, Any]
     ) -> HexStr:
-        return await self._sign_typed_data(account, data)
+        pass
 
     # eth_getUncleCountByBlockHash
     # eth_getUncleCountByBlockNumber
@@ -671,7 +592,7 @@ class AsyncEth(BaseEth):
 
     @deprecated_for("all get_uncle* methods will be removed in v8")
     async def get_uncle_count(self, block_identifier: BlockIdentifier) -> int:
-        return await self._get_uncle_count(block_identifier)
+        pass
 
     # eth_newFilter, eth_newBlockFilter, eth_newPendingTransactionFilter
 
@@ -693,14 +614,14 @@ class AsyncEth(BaseEth):
     ] = Method(RPC.eth_getFilterChanges, mungers=[default_root_munger])
 
     async def get_filter_changes(self, filter_id: HexStr) -> list[LogReceipt]:
-        return await self._get_filter_changes(filter_id)
+        pass
 
     _get_filter_logs: Method[Callable[[HexStr], Awaitable[list[LogReceipt]]]] = Method(
         RPC.eth_getFilterLogs, mungers=[default_root_munger]
     )
 
     async def get_filter_logs(self, filter_id: HexStr) -> list[LogReceipt]:
-        return await self._get_filter_logs(filter_id)
+        pass
 
     _uninstall_filter: Method[Callable[[HexStr], Awaitable[bool]]] = Method(
         RPC.eth_uninstallFilter,
@@ -708,7 +629,7 @@ class AsyncEth(BaseEth):
     )
 
     async def uninstall_filter(self, filter_id: HexStr) -> bool:
-        return await self._uninstall_filter(filter_id)
+        pass
 
     # eth_subscribe / eth_unsubscribe
 
@@ -730,20 +651,7 @@ class AsyncEth(BaseEth):
         label: str | None = None,
         parallelize: bool | None = None,
     ) -> HexStr:
-        if not isinstance(self.w3.provider, PersistentConnectionProvider):
-            raise MethodNotSupported(
-                "eth_subscribe is only supported with providers that support "
-                "persistent connections."
-            )
-
-        sub = EthSubscription._create_type_aware_subscription(
-            subscription_params=(subscription_type, subscription_arg),
-            handler=handler,
-            handler_context=handler_context or {},
-            label=label,
-            parallelize=parallelize,
-        )
-        return await self.w3.subscription_manager.subscribe(sub)
+        pass
 
     _unsubscribe: Method[Callable[[HexStr], Awaitable[bool]]] = Method(
         RPC.eth_unsubscribe,
@@ -751,20 +659,7 @@ class AsyncEth(BaseEth):
     )
 
     async def unsubscribe(self, subscription_id: HexStr) -> bool:
-        if not isinstance(self.w3.provider, PersistentConnectionProvider):
-            raise MethodNotSupported(
-                "eth_unsubscribe is only supported with providers that support "
-                "persistent connections."
-            )
-
-        for sub in self.w3.subscription_manager.subscriptions:
-            if sub._id == subscription_id:
-                return await sub.unsubscribe()
-
-        raise Web3ValueError(
-            f"Cannot unsubscribe subscription with id `{subscription_id}`. "
-            "Subscription not found."
-        )
+        pass
 
     # -- contract methods -- #
 
@@ -783,19 +678,10 @@ class AsyncEth(BaseEth):
         address: Address | ChecksumAddress | ENS | None = None,
         **kwargs: Any,
     ) -> type[AsyncContract] | AsyncContract:
-        ContractFactoryClass = kwargs.pop(
-            "ContractFactoryClass", self._default_contract_factory
-        )
-
-        ContractFactory = ContractFactoryClass.factory(self.w3, **kwargs)
-
-        if address:
-            return ContractFactory(address)
-        else:
-            return ContractFactory
+        pass
 
     def set_contract_factory(
         self,
         contract_factory: type[AsyncContract | AsyncContractCaller],
     ) -> None:
-        self._default_contract_factory = contract_factory
+        pass

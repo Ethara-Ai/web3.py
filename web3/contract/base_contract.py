@@ -200,78 +200,31 @@ class BaseContractEvent:
 
     @property
     def topic(self) -> HexStr:
-        if self._topic is None:
-            self._topic = encode_hex(keccak(text=self.signature))
-        return self._topic
+        pass
 
     @combomethod
     def _get_event_abi(cls) -> ABIEvent:
-        if cls.abi:
-            return cls.abi
-
-        return cast(
-            ABIEvent,
-            get_abi_element(
-                filter_abi_by_type("event", cls.contract_abi),
-                cls.abi_element_identifier,
-                abi_codec=cls.w3.codec,
-            ),
-        )
+        pass
 
     def _set_event_info(self) -> None:
-        self.abi = self._get_event_abi()
+        pass
 
     @combomethod
     def process_receipt(
         self, txn_receipt: TxReceipt, errors: EventLogErrorFlags = WARN
     ) -> Iterable[EventData]:
-        return self._parse_logs(txn_receipt=txn_receipt, errors=errors)
+        pass
 
     @combomethod
     @to_tuple
     def _parse_logs(
         self, txn_receipt: TxReceipt, errors: EventLogErrorFlags
     ) -> Iterable[EventData]:
-        try:
-            errors.name
-        except AttributeError:
-            raise Web3AttributeError(
-                f"Error flag must be one of: {EventLogErrorFlags.flag_options()}"
-            )
-
-        for log in txn_receipt["logs"]:
-            try:
-                rich_log = get_event_data(self.w3.codec, self.abi, log)
-            except (
-                MismatchedABI,
-                LogTopicError,
-                InvalidEventABI,
-                TypeError,
-                InsufficientDataBytes,
-            ) as e:
-                if errors == DISCARD:
-                    continue
-                elif errors == IGNORE:
-                    # type ignores b/c rich_log set on 1092 conflicts with mutated types
-                    new_log = MutableAttributeDict(log)  # type: ignore
-                    new_log["errors"] = e
-                    rich_log = AttributeDict(new_log)  # type: ignore
-                elif errors == STRICT:
-                    raise e
-                else:
-                    warnings.warn(
-                        f"The log with transaction hash: {log['transactionHash']!r} "
-                        f"and logIndex: {log['logIndex']} encountered the following "
-                        f"error during processing: {type(e).__name__}({e}). It has "
-                        "been discarded.",
-                        stacklevel=2,
-                    )
-                    continue
-            yield rich_log
+        pass
 
     @combomethod
     def process_log(self, log: LogReceipt) -> EventData:
-        return get_event_data(self.w3.codec, self.abi, log)
+        pass
 
     @combomethod
     def _get_event_filter_params(
@@ -282,65 +235,17 @@ class BaseContractEvent:
         to_block: BlockIdentifier | None = None,
         block_hash: HexBytes | None = None,
     ) -> FilterParams:
-        if not self.address:
-            raise Web3TypeError(
-                "This method can be only called on "
-                "an instated contract with an address"
-            )
-
-        if argument_filters is None:
-            argument_filters = dict()
-
-        _filters = dict(**argument_filters)
-
-        blkhash_set = block_hash is not None
-        blknum_set = from_block is not None or to_block is not None
-        if blkhash_set and blknum_set:
-            raise Web3ValidationError(
-                "`block_hash` cannot be set at the same time as "
-                "`from_block` or `to_block`"
-            )
-
-        # Construct JSON-RPC raw filter presentation based on human readable
-        # Python descriptions. Namely, convert event names to their keccak signatures
-        _, event_filter_params = construct_event_filter_params(
-            abi,
-            self.w3.codec,
-            contract_address=self.address,
-            argument_filters=_filters,
-            from_block=from_block,
-            to_block=to_block,
-            address=self.address,
-        )
-
-        if block_hash is not None:
-            event_filter_params["blockHash"] = block_hash
-
-        return event_filter_params
+        pass
 
     @classmethod
     def factory(cls, class_name: str, **kwargs: Any) -> Self:
-        return PropertyCheckingFactory(class_name, (cls,), kwargs)()
+        pass
 
     @staticmethod
     def check_for_forbidden_api_filter_arguments(
         event_abi: ABIEvent, _filters: dict[str, Any]
     ) -> None:
-        name_indexed_inputs = {_input["name"]: _input for _input in event_abi["inputs"]}
-
-        for filter_name, filter_value in _filters.items():
-            _input = name_indexed_inputs[filter_name]
-            if is_array_type(_input["type"]):
-                raise Web3TypeError(
-                    "createFilter no longer supports array type filter arguments. "
-                    "see the build_filter method for filtering array type filters."
-                )
-            if is_list_like(filter_value) and is_dynamic_sized_type(_input["type"]):
-                raise Web3TypeError(
-                    "createFilter no longer supports setting filter argument options "
-                    "for dynamic sized types. See the build_filter method for setting "
-                    "filters with the match_any method."
-                )
+        pass
 
     @staticmethod
     def _process_get_logs_argument_filters(
@@ -348,47 +253,7 @@ class BaseContractEvent:
         event_logs: Sequence[EventData],
         argument_filters: dict[str, Any] | None,
     ) -> Iterable[EventData]:
-        if (
-            argument_filters is None
-            or len(event_logs) == 0
-            or
-            # if no non-indexed args in argument filters, since indexed args are
-            # filtered pre-call to ``eth_getLogs`` by building specific ``topics``.
-            not any(
-                not arg["indexed"]
-                for arg in event_abi["inputs"]
-                if arg["name"] in argument_filters
-            )
-        ):
-            return event_logs
-
-        filtered_logs_by_non_indexed_args = []
-
-        for log in event_logs:
-            match = False
-            for arg, match_values in argument_filters.items():
-                if not is_list_like(match_values):
-                    match_values = [match_values]
-
-                for abi_arg in event_abi["inputs"]:
-                    if abi_arg["name"] == arg:
-                        if (
-                            # isolate ``string`` values to support substrings
-                            abi_arg["type"] == "string"
-                            and any(val in log["args"][arg] for val in match_values)
-                            or (
-                                # otherwise, do direct value comparison
-                                abi_arg["type"] != "string"
-                                and log["args"][arg] in match_values
-                            )
-                        ):
-                            filtered_logs_by_non_indexed_args.append(log)
-                            match = True
-                            break
-                if match:
-                    break
-
-        return filtered_logs_by_non_indexed_args
+        pass
 
     @combomethod
     def _set_up_filter_builder(
@@ -400,51 +265,7 @@ class BaseContractEvent:
         topics: Sequence[Any] | None = None,
         filter_builder: EventFilterBuilder | AsyncEventFilterBuilder = None,
     ) -> None:
-        if from_block is None:
-            raise Web3TypeError(
-                "Missing mandatory keyword argument to create_filter: `from_block`"
-            )
-
-        if argument_filters is None:
-            argument_filters = dict()
-
-        _filters = dict(**argument_filters)
-
-        self.check_for_forbidden_api_filter_arguments(self.abi, _filters)
-
-        _, event_filter_params = construct_event_filter_params(
-            self.abi,
-            self.w3.codec,
-            contract_address=self.address,
-            argument_filters=_filters,
-            from_block=from_block,
-            to_block=to_block,
-            address=address,
-            topics=topics,
-        )
-
-        filter_builder.address = cast(
-            ChecksumAddress, event_filter_params.get("address")
-        )
-        filter_builder.from_block = event_filter_params.get("fromBlock")
-        filter_builder.to_block = event_filter_params.get("toBlock")
-        match_any_vals = {
-            arg: value
-            for arg, value in _filters.items()
-            if not is_array_type(filter_builder.args[arg].arg_type)
-            and is_list_like(value)
-        }
-        for arg, value in match_any_vals.items():
-            filter_builder.args[arg].match_any(*value)
-
-        match_single_vals = {
-            arg: value
-            for arg, value in _filters.items()
-            if not is_array_type(filter_builder.args[arg].arg_type)
-            and not is_list_like(value)
-        }
-        for arg, value in match_single_vals.items():
-            filter_builder.args[arg].match_single(value)
+        pass
 
 
 class BaseContractEvents(Generic[TContractEvent]):
@@ -593,167 +414,26 @@ class BaseContractFunction:
 
     @combomethod
     def _get_abi(cls) -> ABIFunction:
-        if not cls.args and not cls.kwargs:
-            # If no args or kwargs are provided, get the ABI element by name
-            return cast(
-                ABIFunction,
-                get_abi_element(
-                    cls.contract_abi,
-                    get_abi_element_signature(cls.abi_element_identifier),
-                    abi_codec=cls.w3.codec,
-                ),
-            )
-
-        return cast(
-            ABIFunction,
-            get_abi_element(
-                cls.contract_abi,
-                get_name_from_abi_element_identifier(cls.abi_element_identifier),
-                *cls.args,
-                abi_codec=cls.w3.codec,
-                **cls.kwargs,
-            ),
-        )
+        pass
 
     def _set_function_info(self) -> None:
-        self.selector = encode_hex(b"")
-        if self.abi_element_identifier in [
-            "fallback",
-            "receive",
-            FallbackFn,
-            ReceiveFn,
-        ]:
-            self.selector = encode_hex(function_abi_to_4byte_selector(self.abi))
-            self.arguments = None
-        elif is_text(self.abi_element_identifier):
-            self.selector = encode_hex(function_abi_to_4byte_selector(self.abi))
-            self.arguments = get_normalized_abi_inputs(
-                self.abi, *self.args, **self.kwargs
-            )
-        else:
-            raise Web3TypeError("Unsupported function identifier")
+        pass
 
     def _get_call_txparams(self, transaction: TxParams | None = None) -> TxParams:
-        if transaction is None:
-            call_transaction: TxParams = {}
-        else:
-            call_transaction = cast(TxParams, dict(**transaction))
-
-        if "data" in call_transaction:
-            raise Web3ValueError("Cannot set 'data' field in call transaction")
-
-        if self.address:
-            call_transaction.setdefault("to", self.address)
-        if self.w3.eth.default_account is not empty:
-            call_transaction.setdefault(
-                "from",
-                cast(ChecksumAddress, self.w3.eth.default_account),
-            )
-
-        if "to" not in call_transaction:
-            if isinstance(self, type):
-                raise Web3ValueError(
-                    "When using `Contract.[methodtype].[method].call()` from"
-                    " a contract factory you "
-                    "must provide a `to` address with the transaction"
-                )
-            else:
-                raise Web3ValueError(
-                    "Please ensure that this contract instance has an address."
-                )
-
-        return call_transaction
+        pass
 
     def _transact(self, transaction: TxParams | None = None) -> TxParams:
-        if transaction is None:
-            transact_transaction: TxParams = {}
-        else:
-            transact_transaction = cast(TxParams, dict(**transaction))
-
-        if "data" in transact_transaction:
-            raise Web3ValueError("Cannot set 'data' field in transact transaction")
-
-        if self.address is not None:
-            transact_transaction.setdefault("to", self.address)
-        if self.w3.eth.default_account is not empty:
-            transact_transaction.setdefault(
-                "from", cast(ChecksumAddress, self.w3.eth.default_account)
-            )
-
-        if "to" not in transact_transaction:
-            if isinstance(self, type):
-                raise Web3ValueError(
-                    "When using `Contract.transact` from a contract factory you "
-                    "must provide a `to` address with the transaction"
-                )
-            else:
-                raise Web3ValueError(
-                    "Please ensure that this contract instance has an address."
-                )
-        return transact_transaction
+        pass
 
     def _estimate_gas(self, transaction: TxParams | None = None) -> TxParams:
-        if transaction is None:
-            estimate_gas_transaction: TxParams = {}
-        else:
-            estimate_gas_transaction = cast(TxParams, dict(**transaction))
-
-        if "data" in estimate_gas_transaction:
-            raise Web3ValueError("Cannot set 'data' field in estimate_gas transaction")
-        if "to" in estimate_gas_transaction:
-            raise Web3ValueError("Cannot set to in estimate_gas transaction")
-
-        if self.address:
-            estimate_gas_transaction.setdefault("to", self.address)
-        if self.w3.eth.default_account is not empty:
-            estimate_gas_transaction.setdefault(
-                "from", cast(ChecksumAddress, self.w3.eth.default_account)
-            )
-
-        if "to" not in estimate_gas_transaction:
-            if isinstance(self, type):
-                raise Web3ValueError(
-                    "When using `Contract.estimate_gas` from a contract factory "
-                    "you must provide a `to` address with the transaction"
-                )
-            else:
-                raise Web3ValueError(
-                    "Please ensure that this contract instance has an address."
-                )
-        return estimate_gas_transaction
+        pass
 
     def _build_transaction(self, transaction: TxParams | None = None) -> TxParams:
-        if transaction is None:
-            built_transaction: TxParams = {}
-        else:
-            built_transaction = cast(TxParams, dict(**transaction))
-
-        if "data" in built_transaction:
-            raise Web3ValueError("Cannot set 'data' field in build transaction")
-
-        if not self.address and "to" not in built_transaction:
-            raise Web3ValueError(
-                "When using `ContractFunction.build_transaction` from a contract "
-                "factory you must provide a `to` address with the transaction"
-            )
-        if self.address and "to" in built_transaction:
-            raise Web3ValueError(
-                "Cannot set 'to' field in contract call build transaction"
-            )
-
-        if self.address:
-            built_transaction.setdefault("to", self.address)
-
-        if "to" not in built_transaction:
-            raise Web3ValueError(
-                "Please ensure that this contract instance has an address."
-            )
-
-        return built_transaction
+        pass
 
     @combomethod
     def _encode_transaction_data(cls) -> HexStr:
-        return add_0x_prefix(encode_abi(cls.w3, cls.abi, cls.arguments, cls.selector))
+        pass
 
     _return_data_normalizers: tuple[Callable[..., Any], ...] | None = tuple()
 
@@ -863,7 +543,7 @@ class BaseContractFunction:
 
     @classmethod
     def factory(cls, class_name: str, **kwargs: Any) -> Self:
-        return PropertyCheckingFactory(class_name, (cls,), kwargs)()
+        pass
 
     def call(
         self,
@@ -1035,21 +715,7 @@ class BaseContract:
 
         :param data: defaults to function selector
         """
-        args = args or tuple()
-        kwargs = kwargs or {}
-
-        element_info = get_abi_element_info(
-            cls.abi,
-            abi_element_identifier,
-            *args,
-            abi_codec=cls.w3.codec,
-            **kwargs,
-        )
-
-        if data is None:
-            data = element_info["selector"]
-
-        return encode_abi(cls.w3, element_info["abi"], element_info["arguments"], data)
+        pass
 
     #
     # Functions API
@@ -1061,9 +727,7 @@ class BaseContract:
         """
         Return all functions in the contract.
         """
-        return self.find_functions_by_identifier(
-            self.abi, self.w3, self.address, lambda _: True
-        )
+        pass
 
     @combomethod
     def get_function_by_signature(self, signature: str) -> "BaseContractFunction":
@@ -1072,19 +736,7 @@ class BaseContract:
         Raises a Web3ValueError if the signature is invalid or if there is no match or
         more than one is found.
         """
-        if " " in signature:
-            raise Web3ValueError(
-                "Function signature should not contain any spaces. "
-                f"Found spaces in input: {signature}"
-            )
-
-        def callable_check(fn_abi: ABIFunction) -> bool:
-            return abi_to_signature(fn_abi) == signature
-
-        fns = self.find_functions_by_identifier(
-            self.abi, self.w3, self.address, callable_check
-        )
-        return self.get_function_by_identifier(fns, "signature")
+        pass
 
     @combomethod
     def find_functions_by_name(self, fn_name: str) -> list["BaseContractFunction"]:
@@ -1092,13 +744,7 @@ class BaseContract:
         Return all functions with matching name.
         Raises a Web3ValueError if there is no match or more than one is found.
         """
-
-        def callable_check(fn_abi: ABIFunction) -> bool:
-            return fn_abi["name"] == fn_name
-
-        return self.find_functions_by_identifier(
-            self.abi, self.w3, self.address, callable_check
-        )
+        pass
 
     @combomethod
     def get_function_by_name(self, fn_name: str) -> "BaseContractFunction":
@@ -1106,8 +752,7 @@ class BaseContract:
         Return a distinct function with matching name.
         Raises a Web3ValueError if there is no match or more than one is found.
         """
-        fns = self.find_functions_by_name(fn_name)
-        return self.get_function_by_identifier(fns, "name")
+        pass
 
     @combomethod
     def get_function_by_selector(
@@ -1117,16 +762,7 @@ class BaseContract:
         Return a distinct function with matching 4byte selector.
         Raises a Web3ValueError if there is no match or more than one is found.
         """
-
-        def callable_check(fn_abi: ABIFunction) -> bool:
-            return encode_hex(function_abi_to_4byte_selector(fn_abi)) == to_4byte_hex(
-                selector
-            )
-
-        fns = self.find_functions_by_identifier(
-            self.abi, self.w3, self.address, callable_check
-        )
-        return self.get_function_by_identifier(fns, "selector")
+        pass
 
     @combomethod
     def decode_function_input(
@@ -1135,11 +771,7 @@ class BaseContract:
         """
         Return a Tuple of the function selector and decoded arguments.
         """
-        func = self.get_function_by_selector(HexBytes(data)[:4])
-        arguments = decode_transaction_data(
-            func.abi, data, normalizers=BASE_RETURN_NORMALIZERS
-        )
-        return func, arguments
+        pass
 
     @combomethod
     def find_functions_by_args(self, *args: Any) -> "BaseContractFunction":
@@ -1147,18 +779,7 @@ class BaseContract:
         Return all functions with matching args, checking each argument can be encoded
         with the type.
         """
-
-        def callable_check(fn_abi: ABIFunction) -> bool:
-            return check_if_arguments_can_be_encoded(
-                fn_abi,
-                *args,
-                abi_codec=self.w3.codec,
-                **{},
-            )
-
-        return self.find_functions_by_identifier(
-            self.abi, self.w3, self.address, callable_check
-        )
+        pass
 
     @combomethod
     def get_function_by_args(self, *args: Any) -> "BaseContractFunction":
@@ -1167,8 +788,7 @@ class BaseContract:
         encoded with the type.
         Raises a Web3ValueError if there is no match or more than one is found.
         """
-        fns = self.find_functions_by_args(*args)
-        return self.get_function_by_identifier(fns, "args")
+        pass
 
     #
     #  Events API
@@ -1178,9 +798,7 @@ class BaseContract:
         """
         Return all events in the contract.
         """
-        return self.find_events_by_identifier(
-            self.abi, self.w3, self.address, lambda _: True
-        )
+        pass
 
     @combomethod
     def get_event_by_signature(self, signature: str) -> "BaseContractEvent":
@@ -1189,14 +807,7 @@ class BaseContract:
         Raises a Web3ValueError if the signature is invalid or if there is no match or
         more than one is found.
         """
-
-        def callable_check(event_abi: ABIEvent) -> bool:
-            return abi_to_signature(event_abi) == signature.replace(" ", "")
-
-        events = self.find_events_by_identifier(
-            self.abi, self.w3, self.address, callable_check
-        )
-        return self.get_event_by_identifier(events, "signature")
+        pass
 
     @combomethod
     def find_events_by_name(self, event_name: str) -> list["BaseContractEvent"]:
@@ -1204,13 +815,7 @@ class BaseContract:
         Return all events with matching name.
         Raises a Web3ValueError if there is no match or more than one is found.
         """
-
-        def callable_check(fn_abi: ABIFunction) -> bool:
-            return fn_abi["name"] == event_name
-
-        return self.find_events_by_identifier(
-            self.abi, self.w3, self.address, callable_check
-        )
+        pass
 
     @combomethod
     def get_event_by_name(self, event_name: str) -> "BaseContractEvent":
@@ -1218,8 +823,7 @@ class BaseContract:
         Return a distinct event with matching name.
         Raises a Web3ValueError if there is no match or more than one is found.
         """
-        events = self.find_events_by_name(event_name)
-        return self.get_event_by_identifier(events, "name")
+        pass
 
     @combomethod
     def find_events_by_selector(
@@ -1229,15 +833,7 @@ class BaseContract:
         Return all events with matching selector.
         Raises a Web3ValueError if there is no match or more than one is found.
         """
-
-        def callable_check(event_abi: ABIEvent) -> bool:
-            return encode_hex(
-                keccak(text=abi_to_signature(event_abi).replace(" ", ""))
-            ) == encode_hex(hexstr_if_str(to_bytes, selector))
-
-        return self.find_events_by_identifier(
-            self.abi, self.w3, self.address, callable_check
-        )
+        pass
 
     @combomethod
     def get_event_by_selector(
@@ -1247,8 +843,7 @@ class BaseContract:
         Return a distinct event with matching keccak selector.
         Raises a Web3ValueError if there is no match or more than one is found.
         """
-        events = self.find_events_by_selector(selector)
-        return self.get_event_by_identifier(events, "selector")
+        pass
 
     @combomethod
     def find_events_by_topic(self, topic: HexStr) -> list["BaseContractEvent"]:
@@ -1256,16 +851,7 @@ class BaseContract:
         Return all events with matching topic.
         Raises a Web3ValueError if there is no match or more than one is found.
         """
-
-        def callable_check(event_abi: ABIEvent) -> bool:
-            return (
-                encode_hex(keccak(text=abi_to_signature(event_abi).replace(" ", "")))
-                == topic
-            )
-
-        return self.find_events_by_identifier(
-            self.abi, self.w3, self.address, callable_check
-        )
+        pass
 
     @combomethod
     def get_event_by_topic(self, topic: HexStr) -> "BaseContractEvent":
@@ -1273,8 +859,7 @@ class BaseContract:
         Return a distinct event with matching topic.
         Raises a Web3ValueError if there is no match or more than one is found.
         """
-        events = self.find_events_by_topic(topic)
-        return self.get_event_by_identifier(events, "topic")
+        pass
 
     @combomethod
     def find_functions_by_identifier(
@@ -1323,18 +908,7 @@ class BaseContract:
         function_type: type["BaseContractFunction"],
         address: ChecksumAddress | None = None,
     ) -> "BaseContractFunction":
-        if abi and fallback_func_abi_exists(abi):
-            fallback_abi = filter_abi_by_type("fallback", abi)[0]
-            return function_type.factory(
-                "fallback",
-                w3=w3,
-                contract_abi=abi,
-                address=address,
-                abi_element_identifier=FallbackFn,
-                abi=fallback_abi,
-            )()
-
-        return cast(function_type, NonExistentFallbackFunction())  # type: ignore
+        pass
 
     @staticmethod
     def get_receive_function(
@@ -1343,18 +917,7 @@ class BaseContract:
         function_type: type["BaseContractFunction"],
         address: ChecksumAddress | None = None,
     ) -> "BaseContractFunction":
-        if abi and receive_func_abi_exists(abi):
-            receive_abi = filter_abi_by_type("receive", abi)[0]
-            return function_type.factory(
-                "receive",
-                w3=w3,
-                contract_abi=abi,
-                address=address,
-                abi_element_identifier=ReceiveFn,
-                abi=receive_abi,
-            )()
-
-        return cast(function_type, NonExistentReceiveFunction())  # type: ignore
+        pass
 
     #
     # Private Helpers
@@ -1369,15 +932,7 @@ class BaseContract:
         fn_kwargs: Any | None = None,
         transaction: TxParams | None = None,
     ) -> TxParams:
-        return prepare_transaction(
-            cls.address,
-            cls.w3,
-            abi_element_identifier=abi_element_identifier,
-            contract_abi=cls.abi,
-            transaction=transaction,
-            fn_args=fn_args,
-            fn_kwargs=fn_kwargs,
-        )
+        pass
 
     @classmethod
     def _find_matching_fn_abi(
@@ -1386,16 +941,7 @@ class BaseContract:
         *args: Sequence[Any],
         **kwargs: dict[str, Any],
     ) -> ABIElement:
-        if not args and not kwargs:
-            fn_identifier = get_abi_element_signature(fn_identifier)
-
-        return get_abi_element(
-            cls.abi,
-            fn_identifier,
-            *args,
-            abi_codec=cls.w3.codec,
-            **kwargs,
-        )
+        pass
 
     @classmethod
     def _get_event_abi(
@@ -1403,35 +949,13 @@ class BaseContract:
         event_name: str | None = None,
         argument_names: Sequence[str] | None = None,
     ) -> ABIEvent:
-        return cast(
-            ABIEvent,
-            get_abi_element(
-                abi=cls.abi,
-                abi_element_identifier=event_name,
-                argument_names=argument_names,
-            ),
-        )
+        pass
 
     @combomethod
     def _encode_constructor_data(
         cls, *args: Sequence[Any], **kwargs: dict[str, Any]
     ) -> HexStr:
-        constructor_abi = find_constructor_abi_element_by_type(cls.abi)
-
-        if constructor_abi:
-            arguments = get_normalized_abi_inputs(constructor_abi, *args, **kwargs)
-
-            deploy_data = add_0x_prefix(
-                encode_abi(cls.w3, constructor_abi, arguments, data=cls.bytecode)
-            )
-        else:
-            if args or kwargs:
-                msg = "Constructor args were provided, but no constructor function was provided."  # noqa: E501
-                raise Web3TypeError(msg)
-
-            deploy_data = to_hex(cls.bytecode)
-
-        return deploy_data
+        pass
 
 
 class BaseContractCaller:
@@ -1520,13 +1044,7 @@ class BaseContractCaller:
         ccip_read_enabled: bool | None = None,
         **kwargs: Any,
     ) -> Any:
-        if transaction is None:
-            transaction = {}
-        return fn(*args, **kwargs).call(
-            transaction=transaction,
-            block_identifier=block_identifier,
-            ccip_read_enabled=ccip_read_enabled,
-        )
+        pass
 
 
 class BaseContractConstructor:
@@ -1549,76 +1067,24 @@ class BaseContractConstructor:
 
     @combomethod
     def _encode_data_in_transaction(self, *args: Any, **kwargs: Any) -> HexStr:
-        constructor_abi = find_constructor_abi_element_by_type(self.abi)
-
-        if constructor_abi:
-            if not args:
-                args = tuple()
-            if not kwargs:
-                kwargs = {}
-
-            arguments = get_normalized_abi_inputs(constructor_abi, *args, **kwargs)
-
-            data = add_0x_prefix(
-                encode_abi(self.w3, constructor_abi, arguments, data=self.bytecode)
-            )
-        else:
-            data = to_hex(self.bytecode)
-
-        return data
+        pass
 
     @combomethod
     def _estimate_gas(self, transaction: TxParams | None = None) -> TxParams:
-        if transaction is None:
-            estimate_gas_transaction: TxParams = {}
-        else:
-            estimate_gas_transaction = cast(TxParams, dict(**transaction))
-            self.check_forbidden_keys_in_transaction(
-                estimate_gas_transaction, ["data", "to"]
-            )
-
-        if self.w3.eth.default_account is not empty:
-            estimate_gas_transaction.setdefault(
-                "from", cast(ChecksumAddress, self.w3.eth.default_account)
-            )
-
-        estimate_gas_transaction["data"] = self.data_in_transaction
-
-        return estimate_gas_transaction
+        pass
 
     def _get_transaction(self, transaction: TxParams | None = None) -> TxParams:
-        if transaction is None:
-            transact_transaction: TxParams = {}
-        else:
-            transact_transaction = cast(TxParams, dict(**transaction))
-            self.check_forbidden_keys_in_transaction(
-                transact_transaction, ["data", "to"]
-            )
-
-        if self.w3.eth.default_account is not empty:
-            transact_transaction.setdefault(
-                "from", cast(ChecksumAddress, self.w3.eth.default_account)
-            )
-
-        transact_transaction["data"] = self.data_in_transaction
-
-        return transact_transaction
+        pass
 
     @combomethod
     def _build_transaction(self, transaction: TxParams | None = None) -> TxParams:
-        built_transaction = self._get_transaction(transaction)
-        built_transaction["to"] = Address(b"")
-        return built_transaction
+        pass
 
     @staticmethod
     def check_forbidden_keys_in_transaction(
         transaction: TxParams, forbidden_keys: Collection[str] | None = None
     ) -> None:
-        keys_found = transaction.keys() & forbidden_keys
-        if keys_found:
-            raise Web3ValueError(
-                f"Cannot set '{', '.join(keys_found)}' field(s) in transaction"
-            )
+        pass
 
 
 class NonExistentFallbackFunction:

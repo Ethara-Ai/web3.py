@@ -80,7 +80,7 @@ to_hexstr_from_eth_key = operator.methodcaller("to_hex")
 
 
 def is_eth_key(value: Any) -> bool:
-    return isinstance(value, PrivateKey)
+    pass
 
 
 key_normalizer = compose(
@@ -94,21 +94,7 @@ _PrivateKey = Union[LocalAccount, PrivateKey, HexStr, bytes]
 def gen_normalized_accounts(
     val: _PrivateKey | Collection[_PrivateKey],
 ) -> Iterable[tuple[ChecksumAddress, LocalAccount]]:
-    if isinstance(
-        val,
-        (
-            list,
-            tuple,
-            set,
-        ),
-    ):
-        for i in val:
-            account: LocalAccount = to_account(i)
-            yield account.address, account
-    else:
-        account = to_account(val)
-        yield account.address, account
-        return
+    pass
 
 
 @singledispatch
@@ -123,12 +109,11 @@ def to_account(val: Any) -> LocalAccount:
 
 @to_account.register(LocalAccount)
 def _(val: T) -> T:
-    return val
+    pass
 
 
 def private_key_to_account(val: _PrivateKey) -> LocalAccount:
-    normalized_key = key_normalizer(val)
-    return Account.from_key(normalized_key)
+    pass
 
 
 to_account.register(PrivateKey, private_key_to_account)
@@ -144,9 +129,7 @@ def format_transaction(transaction: TxParams) -> TxParams:
     the underlying layers. Also has the effect of normalizing 'from' for
     easier comparisons.
     """
-    return apply_abi_formatters_to_dict(
-        STANDARD_NORMALIZERS, TRANSACTION_PARAMS_ABIS, transaction
-    )
+    pass
 
 
 class SignAndSendRawMiddlewareBuilder(Web3MiddlewareBuilder):
@@ -164,60 +147,9 @@ class SignAndSendRawMiddlewareBuilder(Web3MiddlewareBuilder):
         return middleware
 
     def request_processor(self, method: "RPCEndpoint", params: Any) -> Any:
-        if method != "eth_sendTransaction":
-            return method, params
-        else:
-            w3 = cast("Web3", self._w3)
-            if self.format_and_fill_tx is None:
-                self.format_and_fill_tx = compose(
-                    format_transaction,
-                    fill_transaction_defaults(w3),
-                    fill_nonce(w3),
-                )
-
-            filled_transaction = self.format_and_fill_tx(params[0])
-            tx_from = filled_transaction.get("from", None)
-
-            if tx_from is None or (
-                tx_from is not None and tx_from not in self._accounts
-            ):
-                return method, params
-            else:
-                account = self._accounts[to_checksum_address(tx_from)]
-                raw_tx = account.sign_transaction(filled_transaction).raw_transaction
-
-                return (
-                    RPCEndpoint("eth_sendRawTransaction"),
-                    [raw_tx.to_0x_hex()],
-                )
+        pass
 
     # -- async -- #
 
     async def async_request_processor(self, method: "RPCEndpoint", params: Any) -> Any:
-        if method != "eth_sendTransaction":
-            return method, params
-
-        else:
-            w3 = cast("AsyncWeb3[Any]", self._w3)
-
-            formatted_transaction = format_transaction(params[0])
-            filled_transaction = await async_fill_transaction_defaults(
-                w3, formatted_transaction
-            )
-            filled_transaction = await async_fill_nonce(w3, filled_transaction)
-            tx_from = filled_transaction.get("from", None)
-
-            if tx_from is None or (
-                tx_from is not None and tx_from not in self._accounts
-            ):
-                return method, params
-            else:
-                account = self._accounts[to_checksum_address(tx_from)]
-                raw_tx = account.sign_transaction(
-                    cast(EthAccountTxParams, filled_transaction)
-                ).raw_transaction
-
-                return (
-                    RPCEndpoint("eth_sendRawTransaction"),
-                    [raw_tx.to_0x_hex()],
-                )
+        pass

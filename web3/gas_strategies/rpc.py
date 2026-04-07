@@ -11,4 +11,4 @@ def rpc_gas_price_strategy(w3: Web3, transaction_params: TxParams | None = None)
     """
     A simple gas price strategy deriving its value from the eth_gasPrice JSON-RPC call.
     """
-    return w3.eth.gas_price
+    pass

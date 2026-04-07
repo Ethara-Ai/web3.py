@@ -114,7 +114,7 @@ class Eth(BaseEth):
 
     @property
     def accounts(self) -> tuple[ChecksumAddress]:
-        return self._accounts()
+        pass
 
     # eth_blobBaseFee
 
@@ -125,7 +125,7 @@ class Eth(BaseEth):
 
     @property
     def blob_base_fee(self) -> Wei:
-        return self._eth_blobBaseFee()
+        pass
 
     # eth_blockNumber
 
@@ -136,7 +136,7 @@ class Eth(BaseEth):
 
     @property
     def block_number(self) -> BlockNumber:
-        return self.get_block_number()
+        pass
 
     # eth_chainId
 
@@ -147,7 +147,7 @@ class Eth(BaseEth):
 
     @property
     def chain_id(self) -> int:
-        return self._chain_id()
+        pass
 
     # eth_gasPrice
 
@@ -158,7 +158,7 @@ class Eth(BaseEth):
 
     @property
     def gas_price(self) -> Wei:
-        return self._gas_price()
+        pass
 
     # eth_maxPriorityFeePerGas
 
@@ -174,15 +174,7 @@ class Eth(BaseEth):
         of the spec and is only supported by some clients, fall back to
         an eth_feeHistory calculation with min and max caps.
         """
-        try:
-            return self._max_priority_fee()
-        except Web3RPCError:
-            warnings.warn(
-                "There was an issue with the method eth_maxPriorityFeePerGas. "
-                "Calculating using eth_feeHistory.",
-                stacklevel=2,
-            )
-            return fee_history_priority_fee(self)
+        pass
 
     # eth_syncing
 
@@ -193,7 +185,7 @@ class Eth(BaseEth):
 
     @property
     def syncing(self) -> SyncStatus | bool:
-        return self._syncing()
+        pass
 
     # eth_feeHistory
 
@@ -207,8 +199,7 @@ class Eth(BaseEth):
         newest_block: BlockParams | BlockNumber,
         reward_percentiles: list[float] | None = None,
     ) -> FeeHistory:
-        reward_percentiles = reward_percentiles or []
-        return self._fee_history(block_count, newest_block, reward_percentiles)
+        pass
 
     # eth_call
 
@@ -226,19 +217,7 @@ class Eth(BaseEth):
         state_override: StateOverride | None = None,
         ccip_read_enabled: bool | None = None,
     ) -> HexBytes:
-        ccip_read_enabled_on_provider = self.w3.provider.global_ccip_read_enabled
-        if (
-            # default conditions:
-            ccip_read_enabled_on_provider
-            and ccip_read_enabled is not False
-            # explicit call flag overrides provider flag,
-            # enabling ccip read for specific calls:
-            or not ccip_read_enabled_on_provider
-            and ccip_read_enabled is True
-        ):
-            return self._durin_call(transaction, block_identifier, state_override)
-
-        return self._call(transaction, block_identifier, state_override)
+        pass
 
     def _durin_call(
         self,
@@ -246,26 +225,7 @@ class Eth(BaseEth):
         block_identifier: BlockIdentifier | None = None,
         state_override: StateOverride | None = None,
     ) -> HexBytes:
-        max_redirects = self.w3.provider.ccip_read_max_redirects
-
-        if not max_redirects or max_redirects < 4:
-            raise Web3ValueError(
-                "ccip_read_max_redirects property on provider must be at least 4."
-            )
-
-        for _ in range(max_redirects):
-            try:
-                return self._call(transaction, block_identifier, state_override)
-            except OffchainLookup as offchain_lookup:
-                durin_calldata = handle_offchain_lookup(
-                    offchain_lookup.payload,
-                    transaction,
-                    allow_http=self.w3.provider.ccip_read_allow_http,
-                    url_validator=self.w3.provider.ccip_read_url_validator,
-                )
-                transaction["data"] = durin_calldata
-
-        raise TooManyRequests("Too many CCIP read redirects")
+        pass
 
     # eth_simulateV1
 
@@ -278,7 +238,7 @@ class Eth(BaseEth):
         payload: SimulateV1Payload,
         block_identifier: BlockIdentifier,
     ) -> Sequence[SimulateV1Result]:
-        return self._simulateV1(payload, block_identifier)
+        pass
 
     # eth_createAccessList
 
@@ -294,7 +254,7 @@ class Eth(BaseEth):
         transaction: TxParams,
         block_identifier: BlockIdentifier | None = None,
     ) -> CreateAccessListResponse:
-        return self._create_access_list(transaction, block_identifier)
+        pass
 
     # eth_estimateGas
 
@@ -317,7 +277,7 @@ class Eth(BaseEth):
     )
 
     def get_transaction(self, transaction_hash: _Hash32) -> TxData:
-        return self._get_transaction(transaction_hash)
+        pass
 
     # eth_getRawTransactionByHash
 
@@ -326,7 +286,7 @@ class Eth(BaseEth):
     )
 
     def get_raw_transaction(self, transaction_hash: _Hash32) -> HexBytes:
-        return self._get_raw_transaction(transaction_hash)
+        pass
 
     # eth_getTransactionByBlockNumberAndIndex
     # eth_getTransactionByBlockHashAndIndex
@@ -357,7 +317,7 @@ class Eth(BaseEth):
     def get_raw_transaction_by_block(
         self, block_identifier: BlockIdentifier, index: int
     ) -> HexBytes:
-        return self._get_raw_transaction_by_block(block_identifier, index)
+        pass
 
     # eth_getBlockTransactionCountByHash
     # eth_getBlockTransactionCountByNumber
@@ -378,7 +338,7 @@ class Eth(BaseEth):
     )
 
     def send_transaction(self, transaction: TxParams) -> HexBytes:
-        return self._send_transaction(transaction)
+        pass
 
     # eth_sendRawTransaction
 
@@ -388,7 +348,7 @@ class Eth(BaseEth):
     )
 
     def send_raw_transaction(self, transaction: HexStr | bytes) -> HexBytes:
-        return self._send_raw_transaction(transaction)
+        pass
 
     # eth_getBlockByHash
     # eth_getBlockByNumber
@@ -415,7 +375,7 @@ class Eth(BaseEth):
     )
 
     def get_block_receipts(self, block_identifier: BlockIdentifier) -> BlockReceipts:
-        return self._get_block_receipts(block_identifier)
+        pass
 
     # eth_getBalance
 
@@ -431,7 +391,7 @@ class Eth(BaseEth):
         account: Address | ChecksumAddress | ENS,
         block_identifier: BlockIdentifier | None = None,
     ) -> Wei:
-        return self._get_balance(account, block_identifier)
+        pass
 
     # eth_getCode
 
@@ -444,7 +404,7 @@ class Eth(BaseEth):
         account: Address | ChecksumAddress | ENS,
         block_identifier: BlockIdentifier | None = None,
     ) -> HexBytes:
-        return self._get_code(account, block_identifier)
+        pass
 
     # eth_getLogs
 
@@ -456,7 +416,7 @@ class Eth(BaseEth):
         self,
         filter_params: FilterParams,
     ) -> list[LogReceipt]:
-        return self._get_logs(filter_params)
+        pass
 
     # eth_getTransactionCount
 
@@ -472,7 +432,7 @@ class Eth(BaseEth):
         account: Address | ChecksumAddress | ENS,
         block_identifier: BlockIdentifier | None = None,
     ) -> Nonce:
-        return self._get_transaction_count(account, block_identifier)
+        pass
 
     # eth_getTransactionReceipt
 
@@ -481,28 +441,12 @@ class Eth(BaseEth):
     )
 
     def get_transaction_receipt(self, transaction_hash: _Hash32) -> TxReceipt:
-        return self._transaction_receipt(transaction_hash)
+        pass
 
     def wait_for_transaction_receipt(
         self, transaction_hash: _Hash32, timeout: float = 120, poll_latency: float = 0.1
     ) -> TxReceipt:
-        try:
-            with Timeout(timeout) as _timeout:
-                while True:
-                    try:
-                        tx_receipt = self._transaction_receipt(transaction_hash)
-                    except (TransactionNotFound, TransactionIndexingInProgress):
-                        tx_receipt = None
-                    if tx_receipt is not None:
-                        break
-                    _timeout.sleep(poll_latency)
-            return tx_receipt
-
-        except Timeout:
-            raise TimeExhausted(
-                f"Transaction {HexBytes(transaction_hash) !r} is not in the chain "
-                f"after {timeout} seconds"
-            )
+        pass
 
     # eth_getStorageAt
 
@@ -522,7 +466,7 @@ class Eth(BaseEth):
         position: int,
         block_identifier: BlockIdentifier | None = None,
     ) -> HexBytes:
-        return self._get_storage_at(account, position, block_identifier)
+        pass
 
     # eth_getProof
 
@@ -532,9 +476,7 @@ class Eth(BaseEth):
         positions: Sequence[int],
         block_identifier: BlockIdentifier | None = None,
     ) -> tuple[Address | ChecksumAddress | ENS, Sequence[int], BlockIdentifier | None]:
-        if block_identifier is None:
-            block_identifier = self.default_block
-        return (account, positions, block_identifier)
+        pass
 
     get_proof: Method[
         Callable[
@@ -591,19 +533,12 @@ class Eth(BaseEth):
     def replace_transaction(
         self, transaction_hash: _Hash32, new_transaction: TxParams
     ) -> HexBytes:
-        current_transaction = get_required_transaction(self.w3, transaction_hash)
-        return replace_transaction(self.w3, current_transaction, new_transaction)
+        pass
 
     def modify_transaction(
         self, transaction_hash: _Hash32, **transaction_params: Unpack[TxParams]
     ) -> HexBytes:
-        assert_valid_transaction_params(cast(TxParams, transaction_params))
-        current_transaction = get_required_transaction(self.w3, transaction_hash)
-        current_transaction_params = extract_valid_transaction_params(
-            current_transaction
-        )
-        new_transaction = merge(current_transaction_params, transaction_params)
-        return replace_transaction(self.w3, current_transaction, new_transaction)
+        pass
 
     # eth_sign
 
@@ -668,19 +603,10 @@ class Eth(BaseEth):
         address: Address | ChecksumAddress | ENS | None = None,
         **kwargs: Any,
     ) -> type[Contract] | Contract:
-        ContractFactoryClass = kwargs.pop(
-            "ContractFactoryClass", self._default_contract_factory
-        )
-
-        ContractFactory = ContractFactoryClass.factory(self.w3, **kwargs)
-
-        if address:
-            return ContractFactory(address)
-        else:
-            return ContractFactory
+        pass
 
     def set_contract_factory(
         self,
         contract_factory: type[Contract | ContractCaller],
     ) -> None:
-        self._default_contract_factory = contract_factory
+        pass

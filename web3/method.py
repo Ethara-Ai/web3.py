@@ -55,33 +55,19 @@ Munger = Callable[..., Any]
 def _apply_request_formatters(
     params: Any, request_formatters: dict[RPCEndpoint, Callable[..., TReturn]]
 ) -> tuple[Any, ...]:
-    if request_formatters:
-        formatted_params = pipe(params, request_formatters)
-        return formatted_params
-    return params
+    pass
 
 
 def _set_mungers(mungers: Sequence[Munger] | None, is_property: bool) -> Sequence[Any]:
-    if is_property and mungers:
-        raise Web3ValidationError("Mungers cannot be used with a property.")
-
-    return (
-        mungers
-        if mungers
-        else [default_munger]
-        if is_property
-        else [default_root_munger]
-    )
+    pass
 
 
 def default_munger(_module: "Module", *args: Any, **kwargs: Any) -> tuple[()]:
-    if args or kwargs:
-        raise Web3ValidationError("Parameters cannot be passed to a property.")
-    return ()
+    pass
 
 
 def default_root_munger(_module: "Module", *args: Any) -> list[Any]:
-    return [*args]
+    pass
 
 
 class Method(Generic[TFunc]):
@@ -176,22 +162,13 @@ class Method(Generic[TFunc]):
         self,
     ) -> Callable[[], RPCEndpoint]:
         """Gets the method selector from the config."""
-        method = self.json_rpc_method
-        if callable(method):
-            return method
-        elif isinstance(method, str):
-            return lambda: method
-        raise Web3ValueError(
-            "``json_rpc_method`` config invalid.  May be a string or function"
-        )
+        pass
 
     def input_munger(self, module: "Module", args: Any, kwargs: Any) -> list[Any]:
         # This function takes the input parameters and munges them.
         # See the test_process_params test in ``tests/core/method-class/test_method.py``
         # for an example with multiple mungers.
-        return functools.reduce(
-            lambda args, munger: munger(module, *args, **kwargs), self.mungers, args
-        )
+        pass
 
     def process_params(
         self, module: "Module", *args: Any, **kwargs: Any
@@ -203,33 +180,7 @@ class Method(Generic[TFunc]):
             TReturn | Callable[..., Any],
         ],
     ]:
-        params = self.input_munger(module, args, kwargs)
-
-        if self.method_choice_depends_on_args:
-            # If the method choice depends on the args that get passed in,
-            # the first parameter determines which method needs to be called
-            self.json_rpc_method = self.method_choice_depends_on_args(value=params[0])
-
-            pending_or_latest_filter_methods = [
-                RPC.eth_newPendingTransactionFilter,
-                RPC.eth_newBlockFilter,
-            ]
-            if self.json_rpc_method in pending_or_latest_filter_methods:
-                # For pending or latest filter methods, use params to determine
-                # which method to call, but don't pass them through with the request
-                params = []
-
-        method = self.method_selector_fn()
-        response_formatters = (
-            self.result_formatters(method, module),
-            get_error_formatters(method),
-            self.null_result_formatters(method),
-        )
-        request = (
-            method,
-            _apply_request_formatters(params, self.request_formatters(method)),
-        )
-        return request, response_formatters
+        pass
 
 
 class DeprecatedMethod:

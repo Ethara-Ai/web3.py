@@ -101,23 +101,23 @@ if TYPE_CHECKING:
 
 
 def fallback_func_abi_exists(contract_abi: ABI) -> Sequence[ABIFallback]:
-    return filter_abi_by_type("fallback", contract_abi)
+    pass
 
 
 def receive_func_abi_exists(contract_abi: ABI) -> Sequence[ABIReceive]:
-    return filter_abi_by_type("receive", contract_abi)
+    pass
 
 
 def get_indexed_event_inputs(event_abi: ABIEvent) -> list[ABIComponentIndexed]:
-    return [arg for arg in event_abi["inputs"] if arg["indexed"] is True]
+    pass
 
 
 def exclude_indexed_event_inputs(event_abi: ABIEvent) -> list[ABIComponentIndexed]:
-    return [arg for arg in event_abi["inputs"] if arg["indexed"] is False]
+    pass
 
 
 def filter_by_types(types: Collection[str], contract_abi: ABI) -> list[ABIElement]:
-    return [abi_element for abi_element in contract_abi if abi_element["type"] in types]
+    pass
 
 
 def filter_by_argument_name(
@@ -127,19 +127,7 @@ def filter_by_argument_name(
     Return a list of each ``ABIElement`` which contains arguments matching provided
     names.
     """
-    abis_with_matching_args = []
-    for abi_element in contract_abi:
-        try:
-            abi_arg_names = get_abi_input_names(abi_element)
-
-            if set(argument_names).intersection(abi_arg_names) == set(argument_names):
-                abis_with_matching_args.append(abi_element)
-        except TypeError:
-            # fallback or receive functions do not have arguments
-            # proceed to next ABIElement
-            continue
-
-    return abis_with_matching_args
+    pass
 
 
 def filter_by_argument_type(
@@ -149,54 +137,26 @@ def filter_by_argument_type(
     Return a list of each ``ABIElement`` which contains arguments matching provided
     types.
     """
-    abis_with_matching_args = []
-    for abi_element in contract_abi:
-        try:
-            abi_arg_types = get_abi_input_types(abi_element)
-
-            if set(argument_types).intersection(abi_arg_types) == set(argument_types):
-                abis_with_matching_args.append(abi_element)
-        except ValueError:
-            # fallback or receive functions do not have arguments
-            # proceed to next ABIElement
-            continue
-
-    return abis_with_matching_args
+    pass
 
 
 def get_name_from_abi_element_identifier(
     abi_element_identifier: ABIElementIdentifier,
 ) -> str:
-    if abi_element_identifier in ["fallback", FallbackFn]:
-        return "fallback"
-    elif abi_element_identifier in ["receive", ReceiveFn]:
-        return "receive"
-    elif is_text(abi_element_identifier):
-        return str(abi_element_identifier).split("(")[0]
-    else:
-        raise Web3TypeError("Unsupported function identifier")
+    pass
 
 
 def get_abi_element_signature(
     abi_element_identifier: ABIElementIdentifier,
     abi_element_argument_types: Iterable[str] | None = None,
 ) -> str:
-    element_name = get_name_from_abi_element_identifier(abi_element_identifier)
-    argument_types = ",".join(abi_element_argument_types or [])
-
-    if element_name in ["fallback", "receive"]:
-        return element_name
-
-    return f"{element_name}({argument_types})"
+    pass
 
 
 class AddressEncoder(encoding.AddressEncoder):
     @classmethod
     def validate_value(cls, value: Any) -> None:
-        if is_ens_name(value):
-            return
-
-        super().validate_value(value)  # type: ignore[no-untyped-call]
+        pass
 
 
 class AcceptsHexStrEncoder(encoding.BaseEncoder):
@@ -219,64 +179,20 @@ class AcceptsHexStrEncoder(encoding.BaseEncoder):
     def from_type_str(
         cls, abi_type: TypeStr, registry: ABIRegistry
     ) -> "AcceptsHexStrEncoder":
-        subencoder_cls = cls.get_subencoder_class()
-        # cast b/c expects BaseCoder but `from_type_string`
-        # restricted to BaseEncoder subclasses
-        subencoder = cast(
-            encoding.BaseEncoder, subencoder_cls.from_type_str(abi_type, registry)  # type: ignore[no-untyped-call]  # noqa: E501
-        )
-        return cls(subencoder)
+        pass
 
     @classmethod
     def get_subencoder_class(cls) -> type[encoding.BaseEncoder]:
-        if cls.subencoder_cls is None:
-            raise Web3AttributeError(f"No subencoder class is set. {cls.__name__}")
-        return cls.subencoder_cls
+        pass
 
     def validate_value(self, value: Any) -> None:
-        normalized_value = self.validate_and_normalize(value)
-        self.subencoder.validate_value(normalized_value)
+        pass
 
     def encode(self, value: Any) -> bytes:
-        normalized_value = self.validate_and_normalize(value)
-        return self.subencoder.encode(normalized_value)
+        pass
 
     def validate_and_normalize(self, value: Any) -> HexStr:
-        if not is_bytes(value) and not is_text(value):
-            self.invalidate_value(value)
-
-        raw_value = value
-        if is_text(value):
-            try:
-                value = decode_hex(value)
-            except binascii.Error:
-                self.invalidate_value(
-                    value,
-                    msg=f"{value} is an invalid hex string",
-                )
-            else:
-                if raw_value[:2] != "0x" and self.is_strict:
-                    self.invalidate_value(
-                        raw_value, msg="hex string must be prefixed with 0x"
-                    )
-
-        if self.is_strict and self.data_byte_size is not None:
-            if len(value) > self.data_byte_size:
-                self.invalidate_value(
-                    value,
-                    exc=ValueOutOfBounds,
-                    msg=f"exceeds total byte size for bytes{self.data_byte_size} "
-                    "encoding",
-                )
-            elif len(value) < self.data_byte_size:
-                self.invalidate_value(
-                    value,
-                    exc=ValueOutOfBounds,
-                    msg=f"less than total byte size for bytes{self.data_byte_size} "
-                    "encoding",
-                )
-
-        return value
+        pass
 
 
 class BytesEncoder(AcceptsHexStrEncoder):
@@ -288,40 +204,13 @@ class ExactLengthBytesEncoder(BytesEncoder):
     is_strict = True
 
     def validate(self) -> None:
-        super().validate()  # type: ignore[no-untyped-call]
-        if self.value_bit_size is None:
-            raise Web3ValueError("`value_bit_size` may not be none")
-        if self.data_byte_size is None:
-            raise Web3ValueError("`data_byte_size` may not be none")
-        if self.is_big_endian is None:
-            raise Web3ValueError("`is_big_endian` may not be none")
-
-        if self.value_bit_size % 8 != 0:
-            raise Web3ValueError(
-                f"Invalid value bit size: {self.value_bit_size}. "
-                "Must be a multiple of 8"
-            )
-
-        if self.value_bit_size > self.data_byte_size * 8:
-            raise Web3ValueError("Value byte size exceeds data size")
+        pass
 
     @parse_type_str("bytes")  # type: ignore[no-untyped-call]
     def from_type_str(
         cls, abi_type: BasicType, registry: ABIRegistry
     ) -> "ExactLengthBytesEncoder":
-        subencoder_cls = cls.get_subencoder_class()
-        subencoder = subencoder_cls.from_type_str(abi_type.to_type_str(), registry)  # type: ignore[no-untyped-call]  # noqa: E501
-        return cast(
-            ExactLengthBytesEncoder,
-            # type ignored b/c mypy thinks the __call__ is from BaseEncoder, but it's
-            # from ExactLengthBytesEncoder, which does have value_bit_size and
-            # data_byte_size attributes
-            cls(  # type: ignore[call-arg]
-                subencoder,
-                value_bit_size=abi_type.sub * 8,
-                data_byte_size=abi_type.sub,
-            ),
-        )
+        pass
 
 
 class ByteStringEncoder(AcceptsHexStrEncoder):
@@ -337,16 +226,7 @@ class StrictByteStringEncoder(AcceptsHexStrEncoder):
 class TextStringEncoder(encoding.TextStringEncoder):
     @classmethod
     def validate_value(cls, value: Any) -> None:
-        if is_bytes(value):
-            try:
-                value = to_text(value)
-            except UnicodeDecodeError:
-                cls.invalidate_value(
-                    value,
-                    msg="not decodable as unicode string",
-                )
-
-        super().validate_value(value)  # type: ignore[no-untyped-call]
+        pass
 
 
 TUPLE_TYPE_STR_RE = re.compile(r"^(tuple)((\[([1-9]\d*\b)?])*)??$")
@@ -357,15 +237,7 @@ def get_tuple_type_str_parts(s: str) -> tuple[str, str | None] | None:
     Takes a JSON ABI type string.  For tuple type strings, returns the separated
     prefix and array dimension parts.  For all other strings, returns ``None``.
     """
-    match = TUPLE_TYPE_STR_RE.match(s)
-
-    if match is not None:
-        tuple_prefix = match.group(1)
-        tuple_dims = match.group(2)
-
-        return tuple_prefix, tuple_dims
-
-    return None
+    pass
 
 
 def _align_abi_input(
@@ -375,46 +247,7 @@ def _align_abi_input(
     Aligns the values of any mapping at any level of nesting in ``arg``
     according to the layout of the corresponding abi spec.
     """
-    tuple_parts = get_tuple_type_str_parts(arg_abi["type"])
-
-    if tuple_parts is None:
-        # Arg is non-tuple.  Just return value.
-        return arg
-
-    tuple_prefix, tuple_dims = tuple_parts
-    if tuple_dims is None:
-        # Arg is non-list tuple.  Each sub arg in `arg` will be aligned
-        # according to its corresponding abi.
-        sub_abis = arg_abi["components"]
-    else:
-        num_dims = tuple_dims.count("[")
-
-        # Arg is list tuple.  A non-list version of its abi will be used to
-        # align each element in `arg`.
-        new_abi = copy.copy(arg_abi)
-        new_abi["type"] = tuple_prefix + "[]" * (num_dims - 1)
-
-        sub_abis = [cast(ABIComponent, abi) for abi in itertools.repeat(new_abi)]
-
-    if isinstance(arg, abc.Mapping):
-        # Arg is mapping.  Align values according to abi order.
-        aligned_arg = tuple(arg[abi["name"]] for abi in sub_abis)
-    else:
-        aligned_arg = arg
-
-    if not is_list_like(aligned_arg):
-        raise Web3TypeError(
-            f'Expected non-string sequence for "{arg_abi.get("type")}" '
-            f"component type: got {aligned_arg}"
-        )
-
-    # convert NamedTuple to regular tuple
-    typing = tuple if isinstance(aligned_arg, tuple) else type(aligned_arg)
-
-    return typing(
-        _align_abi_input(sub_abi, sub_arg)
-        for sub_abi, sub_arg in zip(sub_abis, aligned_arg)
-    )
+    pass
 
 
 def find_constructor_abi_element_by_type(contract_abi: ABI) -> ABIConstructor:
@@ -425,14 +258,7 @@ def find_constructor_abi_element_by_type(contract_abi: ABI) -> ABIConstructor:
     a constructor without considering its argument types. This is used prior to
     encoding the abi, since the argument types are not known at that time.
     """
-    candidates = [abi for abi in contract_abi if abi["type"] == "constructor"]
-    if len(candidates) == 1:
-        return candidates[0]
-    elif len(candidates) == 0:
-        return None
-    elif len(candidates) > 1:
-        raise Web3ValueError("Found multiple constructors.")
-    return None
+    pass
 
 
 DYNAMIC_TYPES = ["bytes", "string"]
@@ -465,31 +291,31 @@ TYPE_REGEX = ("^" "(?:{base_type})" "(?:(?:{sub_type})*)?" "$").format(
 
 
 def is_recognized_type(abi_type: TypeStr) -> bool:
-    return bool(re.match(TYPE_REGEX, abi_type))
+    pass
 
 
 def is_bool_type(abi_type: TypeStr) -> bool:
-    return abi_type == "bool"
+    pass
 
 
 def is_uint_type(abi_type: TypeStr) -> bool:
-    return abi_type in UINT_TYPES
+    pass
 
 
 def is_int_type(abi_type: TypeStr) -> bool:
-    return abi_type in INT_TYPES
+    pass
 
 
 def is_address_type(abi_type: TypeStr) -> bool:
-    return abi_type == "address"
+    pass
 
 
 def is_bytes_type(abi_type: TypeStr) -> bool:
-    return abi_type in BYTES_TYPES + ["bytes"]
+    pass
 
 
 def is_string_type(abi_type: TypeStr) -> bool:
-    return abi_type == "string"
+    pass
 
 
 @curry
@@ -501,47 +327,25 @@ def size_of_type(abi_type: TypeStr) -> int:
     """
     Returns size in bits of abi_type
     """
-    if "string" in abi_type:
-        return None
-    if "byte" in abi_type:
-        return None
-    if "[" in abi_type:
-        return None
-    if abi_type == "bool":
-        return 8
-    if abi_type == "address":
-        return 160
-    return int(re.sub(r"\D", "", abi_type))
+    pass
 
 
 END_BRACKETS_OF_ARRAY_TYPE_REGEX = r"\[[^]]*\]$"
 
 
 def sub_type_of_array_type(abi_type: TypeStr) -> str:
-    if not is_array_type(abi_type):
-        raise Web3ValueError(f"Cannot parse subtype of nonarray abi-type: {abi_type}")
-
-    return re.sub(END_BRACKETS_OF_ARRAY_TYPE_REGEX, "", abi_type, count=1)
+    pass
 
 
 def length_of_array_type(abi_type: TypeStr) -> int:
-    if not is_array_type(abi_type):
-        raise Web3ValueError(f"Cannot parse length of nonarray abi-type: {abi_type}")
-
-    inner_brackets = (
-        re.search(END_BRACKETS_OF_ARRAY_TYPE_REGEX, abi_type).group(0).strip("[]")
-    )
-    if not inner_brackets:
-        return None
-    else:
-        return int(inner_brackets)
+    pass
 
 
 ARRAY_REGEX = ("^" "[a-zA-Z0-9_]+" "({sub_type})+" "$").format(sub_type=SUB_TYPE_REGEX)
 
 
 def is_array_type(abi_type: TypeStr) -> bool:
-    return bool(re.match(ARRAY_REGEX, abi_type))
+    pass
 
 
 NAME_REGEX = "[a-zA-Z_]" "[a-zA-Z0-9_]*"
@@ -553,20 +357,14 @@ ENUM_REGEX = ("^" "{lib_name}" r"\." "{enum_name}" "$").format(
 
 
 def is_probably_enum(abi_type: TypeStr) -> bool:
-    return bool(re.match(ENUM_REGEX, abi_type))
+    pass
 
 
 @to_tuple
 def normalize_event_input_types(
     abi_args: Collection[ABIEvent],
 ) -> Iterable[ABIEvent | dict[TypeStr, Any]]:
-    for arg in abi_args:
-        if is_recognized_type(arg["type"]):
-            yield arg
-        elif is_probably_enum(arg["type"]):
-            yield {k: "uint8" if k == "type" else v for k, v in arg.items()}
-        else:
-            yield arg
+    pass
 
 
 ########################################################
@@ -604,15 +402,7 @@ def map_abi_data(
     2. Recursively mapping each of the normalizers to the data
     3. Stripping the types back out of the tree
     """
-    return pipe(
-        data,
-        # 1. Decorating the data tree with types
-        abi_data_tree(types),
-        # 2. Recursively mapping each of the normalizers to the data
-        *map(data_tree_map, normalizers),
-        # 3. Stripping the types back out of the tree
-        strip_abi_types,
-    )
+    pass
 
 
 @curry
@@ -628,7 +418,7 @@ def abi_data_tree(
     >>> abi_data_tree(types=["bool[2]", "uint"], data=[[True, False], 0])
     [("bool[2]", [("bool", True), ("bool", False)]), ("uint256", 0)]
     """
-    return list(map(abi_sub_tree, types, data))
+    pass
 
 
 @curry
@@ -639,14 +429,7 @@ def data_tree_map(
     Map func to every ABITypedData element in the tree. func will
     receive two args: abi_type, and data
     """
-
-    def map_to_typed_data(elements: Any) -> "ABITypedData":
-        if isinstance(elements, ABITypedData) and elements.abi_type is not None:
-            return ABITypedData(func(*elements))
-        else:
-            return elements
-
-    return recursive_map(map_to_typed_data, data_tree)
+    pass
 
 
 class ABITypedData(namedtuple("ABITypedData", "abi_type, data")):
@@ -675,122 +458,25 @@ class ABITypedData(namedtuple("ABITypedData", "abi_type, data")):
 def abi_sub_tree(
     type_str_or_abi_type: TypeStr | ABIType | None, data_value: Any
 ) -> ABITypedData:
-    if type_str_or_abi_type is None:
-        return ABITypedData([None, data_value])
-
-    if isinstance(type_str_or_abi_type, TypeStr):
-        abi_type = parse(type_str_or_abi_type)
-    else:
-        abi_type = type_str_or_abi_type
-
-    # In the two special cases below, we rebuild the given data structures with
-    # annotated items
-    if abi_type.is_array:
-        # If type is array, determine item type and annotate all
-        # items in iterable with that type
-        item_type_str = abi_type.item_type.to_type_str()
-        value_to_annotate = [
-            abi_sub_tree(item_type_str, item_value) for item_value in data_value
-        ]
-    elif isinstance(abi_type, TupleType):
-        # Otherwise, if type is tuple, determine component types and annotate
-        # tuple components in iterable respectively with those types
-        value_to_annotate = type(data_value)(
-            abi_sub_tree(comp_type.to_type_str(), comp_value)
-            for comp_type, comp_value in zip(abi_type.components, data_value)
-        )
-    else:
-        value_to_annotate = data_value
-
-    return ABITypedData(
-        [
-            abi_type.to_type_str(),
-            value_to_annotate,
-        ]
-    )
+    pass
 
 
 def strip_abi_type(elements: Any) -> Any:
-    if isinstance(elements, ABITypedData):
-        return elements.data
-    else:
-        return elements
+    pass
 
 
 def strip_abi_types(elements: Any) -> Any:
-    return recursive_map(strip_abi_type, elements)
+    pass
 
 
 def build_non_strict_registry() -> ABIRegistry:
     # We make a copy here just to make sure that eth-abi's default registry is not
     # affected by our custom encoder subclasses
-    registry = default_registry.copy()  # type: ignore[no-untyped-call]
-
-    registry.unregister("address")
-    registry.unregister("bytes<M>")
-    registry.unregister("bytes")
-    registry.unregister("string")
-
-    registry.register(
-        BaseEquals("address"),  # type: ignore[no-untyped-call]
-        AddressEncoder,
-        decoding.AddressDecoder,
-        label="address",
-    )
-    registry.register(
-        BaseEquals("bytes", with_sub=True),  # type: ignore[no-untyped-call]
-        BytesEncoder,
-        decoding.BytesDecoder,
-        label="bytes<M>",
-    )
-    registry.register(
-        BaseEquals("bytes", with_sub=False),  # type: ignore[no-untyped-call]
-        ByteStringEncoder,
-        decoding.ByteStringDecoder,
-        label="bytes",
-    )
-    registry.register(
-        BaseEquals("string"),  # type: ignore[no-untyped-call]
-        TextStringEncoder,
-        decoding.StringDecoder,
-        label="string",
-    )
-    return registry
+    pass
 
 
 def build_strict_registry() -> ABIRegistry:
-    registry = default_registry.copy()  # type: ignore[no-untyped-call]
-
-    registry.unregister("address")
-    registry.unregister("bytes<M>")
-    registry.unregister("bytes")
-    registry.unregister("string")
-
-    registry.register(
-        BaseEquals("address"),  # type: ignore[no-untyped-call]
-        AddressEncoder,
-        decoding.AddressDecoder,
-        label="address",
-    )
-    registry.register(
-        BaseEquals("bytes", with_sub=True),  # type: ignore[no-untyped-call]
-        ExactLengthBytesEncoder,
-        decoding.BytesDecoder,
-        label="bytes<M>",
-    )
-    registry.register(
-        BaseEquals("bytes", with_sub=False),  # type: ignore[no-untyped-call]
-        StrictByteStringEncoder,
-        decoding.ByteStringDecoder,
-        label="bytes",
-    )
-    registry.register(
-        BaseEquals("string"),  # type: ignore[no-untyped-call]
-        encoding.TextStringEncoder,
-        decoding.StringDecoder,
-        label="string",
-    )
-    return registry
+    pass
 
 
 def named_tree(
@@ -808,10 +494,7 @@ def named_tree(
     """
     Convert function inputs/outputs or event data tuple to dict with names from ABI.
     """
-    names = [item["name"] for item in abi]
-    items = [_named_subtree(*item) for item in zip(abi, data)]
-
-    return dict(zip(names, items))
+    pass
 
 
 def _named_subtree(
@@ -820,55 +503,17 @@ def _named_subtree(
     ),
     data: tuple[Any, ...],
 ) -> dict[str, Any] | tuple[Any, ...] | list[Any]:
-    abi_type = parse(collapse_if_tuple(cast(dict[str, Any], abi)))
-
-    if abi_type.is_array:
-        item_type = abi_type.item_type.to_type_str()
-        item_abi = {**abi, "type": item_type, "name": ""}
-        items = [_named_subtree(item_abi, item) for item in data]
-        return items
-
-    elif isinstance(abi_type, TupleType):
-        if abi.get("indexed"):
-            abi = cast(ABIComponentIndexed, abi)
-        else:
-            abi = cast(ABIComponent, abi)
-
-        names = [item["name"] for item in abi["components"]]
-        items = [_named_subtree(*item) for item in zip(abi["components"], data)]
-
-        if len(names) == len(data):
-            return dict(zip(names, items))
-        else:
-            raise MismatchedABI(
-                f"ABI fields {names} has length {len(names)} but received "
-                f"data {data} with length {len(data)}"
-            )
-
-    return data
+    pass
 
 
 def recursive_dict_to_namedtuple(data: dict[str, Any]) -> tuple[Any, ...]:
-    def _dict_to_namedtuple(
-        value: dict[str, Any] | list[Any],
-    ) -> tuple[Any, ...] | list[Any]:
-        if not isinstance(value, dict):
-            return value
-
-        keys, values = zip(*value.items()) if value else ((), ())
-        return abi_decoded_namedtuple_factory(keys)(values)
-
-    return recursive_map(_dict_to_namedtuple, data)
+    pass
 
 
 def abi_decoded_namedtuple_factory(
     fields: tuple[Any, ...],
 ) -> Callable[..., tuple[Any, ...]]:
-    class ABIDecodedNamedTuple(namedtuple("ABIDecodedNamedTuple", fields, rename=True)):  # type: ignore # noqa: E501
-        def __new__(self, args: Any) -> "ABIDecodedNamedTuple":
-            return super().__new__(self, *args)
-
-    return ABIDecodedNamedTuple
+    pass
 
 
 # -- async -- #
@@ -887,15 +532,7 @@ async def async_data_tree_map(
     The awaitable method should receive three positional args:
         async_w3, abi_type, and data
     """
-
-    async def async_map_to_typed_data(elements: Any) -> "ABITypedData":
-        if isinstance(elements, ABITypedData) and elements.abi_type is not None:
-            formatted = await func(async_w3, *elements)
-            return ABITypedData(formatted)
-        else:
-            return elements
-
-    return await async_recursive_map(async_w3, async_map_to_typed_data, data_tree)
+    pass
 
 
 @reject_recursive_repeats
@@ -911,12 +548,7 @@ async def async_recursive_map(
     Define the awaitable method so that it only applies to the type of value that you
     want it to apply to.
     """
-
-    async def async_recurse(item: Any) -> TReturn:
-        return await async_recursive_map(async_w3, func, item)
-
-    items_mapped = await async_map_if_collection(async_recurse, data)
-    return await func(items_mapped)
+    pass
 
 
 async def async_map_if_collection(
@@ -926,12 +558,4 @@ async def async_map_if_collection(
     Apply an awaitable method to each element of a collection or value of a dictionary.
     If the value is not a collection, return it unmodified.
     """
-    datatype = type(value)
-    if isinstance(value, Mapping):
-        return datatype({key: await func(val) for key, val in value.values()})
-    if is_string(value):
-        return value
-    elif isinstance(value, Iterable):
-        return datatype([await func(item) for item in value])
-    else:
-        return value
+    pass
